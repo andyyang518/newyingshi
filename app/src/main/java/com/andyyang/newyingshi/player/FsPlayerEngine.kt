@@ -47,7 +47,7 @@ class FsPlayerEngine(private val context: Context) : PlayerEngine {
 
     override fun pause() = ensurePlayer().pause()
 
-    override fun seekTo(positionMs: Long) = ensurePlayer().seekTo(positionMs.toInt())
+    override fun seekTo(positionMs: Long) = ensurePlayer().seekTo(positionMs)
 
     override fun getCurrentPosition(): Long = player?.currentPosition?.toLong() ?: 0L
 
