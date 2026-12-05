@@ -5,6 +5,7 @@ import com.github.catvod.crawler.Spider;
 import com.github.catvod.crawler.SpiderNull;
 import com.github.tvbox.osc.base.App;
 import com.github.tvbox.osc.util.js.SpiderFm;
+import com.github.tvbox.osc.util.python.PyLoader;
 import com.lcstudio.commonsurport.L;
 
 import org.json.JSONObject;
@@ -25,6 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class BaseLoader {
 
     private final JarLoader jarLoader = new JarLoader();
+    private final PyLoader pyLoader = new PyLoader();
     private final ConcurrentHashMap<String, Spider> jsSpiders = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, Object> jsSpiderLocks = new ConcurrentHashMap<>();
     private volatile Spider recentSpider;
@@ -64,6 +66,7 @@ public class BaseLoader {
                 return sp;
             }
             if (api.endsWith(".py")) {
+                Spider sp = pyLoader.getSpider(key, api, ext);
                 recentSpider = sp;
                 recentIsJar = false;
                 return sp;
@@ -120,6 +123,7 @@ public class BaseLoader {
                     if (sp != null) {
                         return sp.proxyLocal(params);
                     }
+                    sp = pyLoader.getSpiderByKey(site);
                     if (sp != null) {
                         return sp.proxyLocal(params);
                     }
@@ -144,6 +148,7 @@ public class BaseLoader {
                 return null;
             }
             if ("py".equalsIgnoreCase(doParam)) {
+                return pyLoader.proxyLocal(params);
             }
             Spider spider = recentSpider;
             if (spider != null && !recentIsJar) {
@@ -181,6 +186,7 @@ public class BaseLoader {
         }
         jsSpiders.clear();
         jsSpiderLocks.clear();
+        pyLoader.clear();
         recentSpider = null;
         recentIsJar = false;
     }

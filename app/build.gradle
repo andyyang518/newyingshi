@@ -1,6 +1,5 @@
-plugins {
-    id 'com.android.application'
-}
+apply plugin: 'com.android.application'
+apply plugin: 'com.chaquo.python'
 
 def releaseSigning = new Properties()
 def localProps = new Properties()
@@ -34,7 +33,32 @@ android {
             abiFilters 'armeabi-v7a', 'arm64-v8a'
         }
         // Chaquopy Python 引擎（对齐 v6.1.7 的 Python 爬虫载荷）
-
+        python {
+            // host 构建用 Python 3.8（便携免安装版，仅存于 E 盘）
+            // 构建机器相关的 Python 路径从 local.properties 读取（chaquopy.buildPython），不写死在工程里
+            if (localProps.getProperty('chaquopy.buildPython')) {
+                buildPython localProps.getProperty('chaquopy.buildPython')
+            }
+            pip {
+                install "requests==2.32.4"
+                install "urllib3==2.2.3"
+                install "certifi==2025.8.3"
+                install "charset-normalizer==3.4.3"
+                install "idna==3.10"
+                install "beautifulsoup4==4.13.5"
+                install "soupsieve==2.7"
+                install "typing_extensions==4.13.2"
+                install "lxml==4.6.3"
+                install "chaquopy-libxml2==2.9.8"
+                install "chaquopy-libxslt==1.1.32"
+                install "pycryptodome==3.9.4"
+                install "ujson==1.35"
+                install "jsonpath==0.82.2"
+                install "pyquery==2.0.1"
+                install "cssselect==1.2.0"
+                install "cachetools==5.5.2"
+            }
+        }
     }
 
     packagingOptions {
