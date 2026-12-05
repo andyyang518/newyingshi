@@ -1,6 +1,8 @@
 package com.andyyang.newyingshi.ui
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.View
@@ -21,20 +23,22 @@ class PlayActivity : AppCompatActivity(), SurfaceHolder.Callback {
     private var engine: PlayerEngine? = null
     private var url: String = ""
     private var infoVisible = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val infoTick = object : Runnable {
+        override fun run() {
+            if (infoVisible) refreshInfo()
+            handler.postDelayed(this, 1000)
+        }
+    }
     private val listener = object : PlayerListener {
         override fun onPrepared() {
             engine?.start()
             refreshInfo()
         }
-
-        override fun onCompletion() {
-            finish()
-        }
-
+        override fun onCompletion() { finish() }
         override fun onError(message: String) {
             Toast.makeText(this@PlayActivity, message, Toast.LENGTH_LONG).show()
         }
-
         override fun onInfo(info: PlayerInfo) {
             if (infoVisible) binding.infoOverlay.update(info)
         }
@@ -44,7 +48,6 @@ class PlayActivity : AppCompatActivity(), SurfaceHolder.Callback {
         super.onCreate(savedInstanceState)
         binding = ActivityPlayBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
         url = intent.getStringExtra(EXTRA_URL).orEmpty()
         binding.tvTitle.text = intent.getStringExtra(EXTRA_TITLE).orEmpty()
         if (url.isBlank()) {
@@ -52,9 +55,9 @@ class PlayActivity : AppCompatActivity(), SurfaceHolder.Callback {
             finish()
             return
         }
-
         binding.surfaceView.holder.addCallback(this)
         createEngine(App.from(this).configStore.playerKernel)
+        handler.post(infoTick)
     }
 
     private fun createEngine(kernel: String) {
@@ -76,22 +79,18 @@ class PlayActivity : AppCompatActivity(), SurfaceHolder.Callback {
         engine?.setDataSource(url)
         engine?.prepareAsync()
     }
-
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
+    override fun surfaceDestroyed(holder: SurfaceHolder) { engine?.release() }
 
-    override fun surfaceDestroyed(holder: SurfaceHolder) {
-        engine?.release()
-    }
-
+    /** Fix: overlay previously showed duration in the resolution field. */
     private fun refreshInfo() {
         val e = engine ?: return
-        binding.infoOverlay.update(
-            PlayerInfo(
-                kernel = e.kernelName(),
-                resolution = "${e.getDuration() / 1000}s",
-                state = if (e.isPlaying()) "playing" else "paused"
-            )
-        )
+        val info = when (e) {
+            is FsPlayerEngine -> e.currentInfo()
+            is Media3Engine -> e.currentInfo()
+            else -> PlayerInfo(kernel = e.kernelName())
+        }
+        binding.infoOverlay.update(info)
     }
 
     private fun toggleInfo() {
@@ -105,7 +104,12 @@ class PlayActivity : AppCompatActivity(), SurfaceHolder.Callback {
         val next = if (store.playerKernel == ConfigStore.KERNEL_FSPLAYER)
             ConfigStore.KERNEL_MEDIA3 else ConfigStore.KERNEL_FSPLAYER
         store.playerKernel = next
+        engine?.release()
+        engine = null
         createEngine(next)
+        binding.surfaceView.holder.surface?.let { engine?.setSurface(it) }
+        engine?.setDataSource(url)
+        engine?.prepareAsync()
         Toast.makeText(this, "已切换内核: ${engine?.kernelName()}", Toast.LENGTH_SHORT).show()
     }
 
@@ -113,30 +117,18 @@ class PlayActivity : AppCompatActivity(), SurfaceHolder.Callback {
         val e = engine ?: return super.onKeyDown(keyCode, event)
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                if (e.isPlaying()) e.pause() else e.start()
-                return true
+                if (e.isPlaying()) e.pause() else e.start(); return true
             }
-            KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                e.seekTo(e.getCurrentPosition() + 10_000)
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_LEFT -> {
-                e.seekTo((e.getCurrentPosition() - 10_000).coerceAtLeast(0))
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_UP -> {
-                toggleInfo()
-                return true
-            }
-            KeyEvent.KEYCODE_DPAD_DOWN -> {
-                switchKernel()
-                return true
-            }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> { e.seekTo(e.getCurrentPosition() + 10_000); return true }
+            KeyEvent.KEYCODE_DPAD_LEFT -> { e.seekTo((e.getCurrentPosition() - 10_000).coerceAtLeast(0)); return true }
+            KeyEvent.KEYCODE_DPAD_UP -> { toggleInfo(); return true }
+            KeyEvent.KEYCODE_DPAD_DOWN -> { switchKernel(); return true }
         }
         return super.onKeyDown(keyCode, event)
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(infoTick)
         engine?.release()
         super.onDestroy()
     }
