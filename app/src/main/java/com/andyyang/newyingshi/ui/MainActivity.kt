@@ -48,8 +48,20 @@ class MainActivity : AppCompatActivity() {
             App.from(this@MainActivity).repository.loadConfig(url)
                 .onSuccess { cfg ->
                     config = cfg
-                    binding.tvHint.text = "站点: ${cfg.site.size} 个 · 长按打开设置"
+                    binding.tvHint.text = "站点: ${cfg.site.size} 个 · 直播: ${cfg.live.size} 个 · 长按打开设置"
                     binding.tvHint.setOnLongClickListener { openSettings(); true }
+                    // 直播入口：在分类栏首位插入"直播"按钮
+                    if (cfg.live.isNotEmpty()) {
+                        val liveView = TextView(this@MainActivity).apply {
+                            text = "直播"
+                            textSize = 16f
+                            setTextColor(resources.getColor(R.color.category_text, theme))
+                            setPadding(24, 16, 24, 16)
+                            isFocusable = true
+                            setOnClickListener { openLive(cfg) }
+                        }
+                        binding.categoryContainer.addView(liveView)
+                    }
                     val savedKey = App.from(this@MainActivity).configStore.selectedSiteKey
                     val site = cfg.site.firstOrNull { it.key == savedKey } ?: cfg.site.first()
                     selectSite(site)
@@ -70,6 +82,17 @@ class MainActivity : AppCompatActivity() {
             App.from(this@MainActivity).repository.loadCategories(site)
                 .onSuccess { categories ->
                     binding.categoryContainer.removeAllViews()
+                    if (::config.isInitialized && config.live.isNotEmpty()) {
+                        val liveView = TextView(this@MainActivity).apply {
+                            text = "直播"
+                            textSize = 16f
+                            setTextColor(resources.getColor(R.color.category_text, theme))
+                            setPadding(24, 16, 24, 16)
+                            isFocusable = true
+                            setOnClickListener { openLive(config) }
+                        }
+                        binding.categoryContainer.addView(liveView)
+                    }
                     categories.forEach { category ->
                         val view = TextView(this@MainActivity).apply {
                             text = category.typeName
@@ -119,6 +142,13 @@ class MainActivity : AppCompatActivity() {
             putExtra(DetailActivity.EXTRA_PIC, item.vodPic)
         }
         startActivity(intent)
+    }
+
+    private fun openLive(cfg: AppConfig) {
+        val live = cfg.live.firstOrNull() ?: return
+        startActivity(Intent(this, LiveActivity::class.java).apply {
+            putExtra(LiveActivity.EXTRA_LIVE_URL, live.url)
+        })
     }
 
     private fun openSettings(): Boolean {
