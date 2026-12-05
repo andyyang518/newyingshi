@@ -1,5 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="category_text">#FFFFFFFF</color>
-    <color name="accent">#FFE57A21</color>
+    <color name="ic_launcher_background">#FFFFFFFF</color>
+    <color name="color_6200EE">#6200EE</color>
+    <color name="color_3700B3">#3700B3</color>
+    <color name="color_03DAC5">#03DAC5</color>
+    <color name="color_1890FF">#1890FF</color>
+    <color name="color_FFB800">#FF6600</color>
+    <color name="color_00FF0A">#00FF0A</color>
+    <color name="color_CBF46A">#CBF46A</color>
+    <color name="color_FF90CA09">#90CA09</color>
+    <color name="color_BD0CADE2">#BD0CADE2</color>
+    <color name="color_FF0057">#FF0057</color>
+    <color name="color_FF5F00">#FF5F00</color>
+    <color name="color_home_base">#FF101014</color>
+    <color name="color_3D3D3D">#3D3D3D</color>
+    <color name="color_32364E">#32364E</color>
+    <color name="color_6632364E">#6632364E</color>
+    <color name="color_CCFFFFFF">#BBFFFFFF</color>
+    <color name="color_0CADE2">#990CADE2</color>
+    <color name="color_6CFFFFFF">#6CFFFFFF</color>
+    <color name="color_66000000">#66000000</color>
+    <color name="color_99000000">#99000000</color>
+    <color name="color_CC000000">#CC000000</color>
+    <color name="color_02F8E1">#02F8E1</color>
+    <color name="color_353744">#353744</color>
+    <color name="color_CC353744">#CC353744</color>
+    <color name="color_6C3D3D3D">#6c3d3d3d</color>
+    <color name="color_BBFFFFFF">#bbffffff</color>
+    <color name="color_FFFFFF">#ffffffff</color>
+    <color name="color_99FFFFFF">#33ffffff</color>
+    <color name="color_66FFFFFF">#66ffffff</color>
+    <color name="color_transparent">#00ffffff</color>
+
+    <!-- 侧边栏（纯净烟熏微透玻璃）配色：0% 彩色杂质，纯净中性 Apple TV 风格白灰阶 -->
+    <color name="color_rail_accent">#FFFFFFFF</color>
+    <color name="color_rail_text_active">#FFFFFFFF</color>
+    <color name="color_rail_text_normal">#E0FFFFFF</color>
+    <color name="color_rail_text_muted">#8CFFFFFF</color>
+    <color name="color_rail_icon_normal">#B3FFFFFF</color>
+    <color name="color_rail_glass_rim">#1AFFFFFF</color>
+    <color name="color_rail_stroke">#26FFFFFF</color>
+    <color name="color_rail_divider">#1AFFFFFF</color>
+
+    <!-- 弹窗体系：深色 surface 与内嵌控件底色 -->
+    <color name="color_dialog_surface">#F214161E</color>
+    <color name="color_dialog_field">#14FFFFFF</color>
+    <!-- 单选弹窗选项文字：选中 / 未选中 / 副标题 -->
+    <color name="color_dialog_option_selected">#FFFFFFFF</color>
+    <color name="color_dialog_option">#CCFFFFFF</color>
+    <color name="color_dialog_sub_selected">#E6FFFFFF</color>
+    <color name="color_dialog_sub">#B3FFFFFF</color>
 </resources>

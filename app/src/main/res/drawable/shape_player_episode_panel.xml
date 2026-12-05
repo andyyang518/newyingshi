@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 播放页选集侧滑抽屉：与设置体系统一的中性深灰磨砂玻璃 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <corners
+        android:topLeftRadius="20mm"
+        android:bottomLeftRadius="20mm" />
+    <solid android:color="#EC14161D" />
+    <stroke
+        android:width="1mm"
+        android:color="#26FFFFFF" />
+</shape>
