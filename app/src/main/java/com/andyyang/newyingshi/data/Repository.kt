@@ -30,6 +30,7 @@ class Repository(private val configStore: ConfigStore) {
     }
 
     suspend fun loadCategories(site: SiteConfig): Result<List<VodCategory>> = withContext(Dispatchers.IO) {
+        if (site.api == DemoData.SITE_API) return@withContext Result.success(DemoData.categories)
         runCatching {
             val body = get("${site.api.trimEnd('/')}?ac=list")
             gson.fromJson(body, CategoryResponse::class.java)?.categories ?: emptyList()
@@ -42,6 +43,11 @@ class Repository(private val configStore: ConfigStore) {
         page: Int = 1,
         keyword: String = ""
     ): Result<List<VodItem>> = withContext(Dispatchers.IO) {
+        if (site.api == DemoData.SITE_API) {
+            return@withContext Result.success(
+                DemoData.items.filter { categoryId.isBlank() || it.vodId.startsWith("sintel") == (categoryId == "1") }
+            )
+        }
         runCatching {
             val base = site.api.trimEnd('/')
             val url = if (keyword.isNotBlank()) {
@@ -59,6 +65,10 @@ class Repository(private val configStore: ConfigStore) {
     }
 
     suspend fun loadDetail(site: SiteConfig, vodId: String): Result<VodItem> = withContext(Dispatchers.IO) {
+        if (site.api == DemoData.SITE_API) {
+            val item = DemoData.items.firstOrNull { it.vodId == vodId }
+            return@withContext if (item != null) Result.success(item) else Result.failure(Exception("未找到演示条目"))
+        }
         runCatching {
             val body = get("${site.api.trimEnd('/')}?ac=videolist&ids=$vodId")
             val list = gson.fromJson(body, VodListResponse::class.java)?.list
