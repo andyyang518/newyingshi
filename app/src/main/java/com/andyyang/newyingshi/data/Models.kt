@@ -20,10 +20,19 @@ data class LiveConfig(
     @SerializedName("url") val url: String = ""
 )
 
+/** Accepts both `site`/`live` and the common TVBox `sites`/`lives` spellings. */
 data class AppConfig(
-    @SerializedName("site") val site: List<SiteConfig> = emptyList(),
-    @SerializedName("live") val live: List<LiveConfig> = emptyList()
-)
+    @SerializedName("site") private val sitePrimary: List<SiteConfig> = emptyList(),
+    @SerializedName("sites") private val sitesAlt: List<SiteConfig> = emptyList(),
+    @SerializedName("live") private val livePrimary: List<LiveConfig> = emptyList(),
+    @SerializedName("lives") private val livesAlt: List<LiveConfig> = emptyList()
+) {
+    val site: List<SiteConfig>
+        get() = if (sitePrimary.isNotEmpty()) sitePrimary else sitesAlt
+
+    val live: List<LiveConfig>
+        get() = if (livePrimary.isNotEmpty()) livePrimary else livesAlt
+}
 
 data class VodCategory(
     @SerializedName("type_id") val typeId: String = "",
