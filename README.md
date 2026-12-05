@@ -24,20 +24,34 @@
 
 ## 技术栈
 
-Kotlin + 传统 XML 布局（无 Compose，与 6.2.10 一致）+ FSPlayer 1.1.2 + Media3 1.4.1。
+Kotlin + 传统 XML 布局（无 Compose，与 6.2.10 一致）+ FSPlayer 1.1.1 + Media3 1.4.1。
 
 选择依据：本次对影视仓 6.2.10 的逆向分析显示其技术栈为 Kotlin + XML + Media3 + FSPlayer。
 其中 FSPlayer 为 LGPL-2.1-or-later 开源项目（github.com/debugly/fsplayer），非闭源，
 可用于开源工程；因此内核选型与 6.2.10 保持一致，而非替换为纯 Media3。
 
-## 构建
+## 构建与覆盖安装
 
 ```bash
-# 需 Android Studio / JDK 17 / Android SDK 35
+# 本地构建（需 Android Studio / JDK 17 / Android SDK 35）
 ./gradlew assembleDebug
 ```
 
-产物：`app/build/outputs/apk/debug/app-debug.apk`
+CI 产物：`app/build/outputs/apk/release/app-release.apk`（artifact 名称 `newyingshi-release`）。
+
+### 覆盖安装保证
+
+- 包名固定：`com.andyyang.newyingshi`。
+- 签名固定：CI 从仓库内 `signing/ci-key.pem` + `signing/ci-cert.pem` 生成 PKCS12 密钥，
+  `app/build.gradle.kts` 对 debug / release 均使用该签名。
+- 版本号递增：`versionCode` 取自 GitHub Actions 的 `github.run_number`；本地构建默认 `2`。
+  因此同仓库后续 APK 可直接覆盖安装，无需先卸载。
+
+**一次性例外**：旧版 CI 产物使用临时 debug 签名，与本次固定签名不同。从旧包升级到新版需要卸载一次；
+此后所有新版之间均可覆盖安装。
+
+`signing/` 中的密钥公开，仅用于 CI 自动构建验证，不可用于正式发布。正式发布应替换为私有 keystore，
+并移除公开密钥文件。
 
 ## 授权边界
 
@@ -58,5 +72,4 @@ app/src/main/java/com/andyyang/newyingshi/
 
 ## 状态
 
-v0.1.0 为初始骨架。**尚未真机编译验证**（开发环境缺少 JDK / Android SDK）。
-首次构建需核对 Gradle 依赖版本和 FSPlayer API 签名，详见 docs/。
+v0.1.1：CI 已可稳定产出 release APK；功能仍在迭代。首次构建需核对 Gradle 依赖版本和 FSPlayer API 签名，详见 docs/。
