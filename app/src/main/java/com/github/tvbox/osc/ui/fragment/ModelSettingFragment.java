@@ -81,6 +81,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private TextView tvPlay;
     private TextView tvRender;
     private TextView tvScale;
+    private TextView tvControlMode;
     private TextView tvApi;
     private TextView tvCloudConfig;
     private TextView tvLiveSource;
@@ -158,6 +159,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvPlay = findViewById(R.id.tvPlay);
         tvRender = findViewById(R.id.tvRenderType);
         tvScale = findViewById(R.id.tvScaleType);
+        tvControlMode = findViewById(R.id.tvControlMode);
         tvApi = findViewById(R.id.tvApi);
         tvCloudConfig = findViewById(R.id.tvCloudConfig);
         tvLiveSource = findViewById(R.id.tvLiveSource);
@@ -270,6 +272,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         tvScale.setText(PlayerHelper.getScaleName(Hawk.get(HawkConfig.PLAY_SCALE, HawkConfig.PLAY_SCALE_DEFAULT)));
         tvPlay.setText(PlayerHelper.getPlayerName(Hawk.get(HawkConfig.PLAY_TYPE, HawkConfig.PLAY_TYPE_DEFAULT)));
         tvRender.setText(PlayerHelper.getRenderName(Hawk.get(HawkConfig.PLAY_RENDER, HawkConfig.PLAY_RENDER_DEFAULT)));
+        tvControlMode.setText(getControlModeName(Hawk.get(HawkConfig.CONTROL_MODE, HawkConfig.CONTROL_MODE_TABLET)));
         refreshMediaCodecRow();
     }
 
@@ -440,6 +443,26 @@ public class ModelSettingFragment extends BaseLazyFragment {
                         @Override
                         public String getDisplay(Integer val) {
                             return PlayerHelper.getScaleName(val);
+                        }
+                    });
+        });
+
+        findViewById(R.id.llControlMode).setOnClickListener(v -> {
+            FastClickCheckUtil.check(v);
+            List<Integer> modes = Arrays.asList(HawkConfig.CONTROL_MODE_TV, HawkConfig.CONTROL_MODE_TABLET);
+            SelectDialog.pick(mActivity, "操作偏好 · 电视遥控 / 平板触控", modes,
+                    modes.indexOf(Hawk.get(HawkConfig.CONTROL_MODE, HawkConfig.CONTROL_MODE_TABLET)),
+                    new SelectDialogAdapter.SelectDialogInterface<Integer>() {
+                        @Override
+                        public void click(Integer value, int pos) {
+                            Hawk.put(HawkConfig.CONTROL_MODE, value);
+                            tvControlMode.setText(getControlModeName(value));
+                            Toast.makeText(mActivity, "已切换为" + getControlModeName(value) + "，返回首页后生效", Toast.LENGTH_SHORT).show();
+                        }
+
+                        @Override
+                        public String getDisplay(Integer val) {
+                            return getControlModeName(val);
                         }
                     });
         });
@@ -1119,4 +1142,8 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
+    private String getControlModeName(int mode) {
+        return mode == HawkConfig.CONTROL_MODE_TABLET ? "平板" : "电视";
+    }
+
 }

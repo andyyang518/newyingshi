@@ -664,6 +664,10 @@ public class HomeActivity extends BaseActivity implements View.OnClickListener {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
+        // 操作偏好：电视模式仅遥控操作，禁用全部触摸手势（平板模式才启用）
+        if (Hawk.get(HawkConfig.CONTROL_MODE, HawkConfig.CONTROL_MODE_TABLET) != HawkConfig.CONTROL_MODE_TABLET) {
+            return super.dispatchTouchEvent(ev);
+        }
         int action = ev.getActionMasked();
         float x = ev.getRawX();
         float y = ev.getRawY();

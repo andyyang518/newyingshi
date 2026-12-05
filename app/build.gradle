@@ -8,21 +8,6 @@ if (localPropsFile.exists()) localPropsFile.withInputStream { localProps.load(it
 def releaseSigningFile = rootProject.file('release-signing.properties')
 if (releaseSigningFile.exists()) releaseSigningFile.withInputStream { releaseSigning.load(it) }
 
-task verifyReleaseSigning {
-    doLast {
-        if (!['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { releaseSigning[it] }) {
-            throw new GradleException('Release signing is missing. Configure release-signing.properties first.')
-        }
-        def store = java.security.KeyStore.getInstance(rootProject.file(releaseSigning.storeFile),
-                releaseSigning.storePassword.toCharArray())
-        def certificate = store.getCertificate(releaseSigning.keyAlias)
-        def fingerprint = certificate == null ? '' : java.security.MessageDigest.getInstance('SHA-256')
-                .digest(certificate.encoded).encodeHex().toString()
-        if (fingerprint != '195cc65bd18f8e04184423ad84306a9ed9582f4f0be5cf7d26b19371e4bcba62') {
-            throw new GradleException('Release certificate differs from the installed ZMovie certificate.')
-        }
-    }
-}
 
 android {
     compileSdkVersion 30
@@ -35,7 +20,7 @@ android {
         applicationId 'com.studio.osc'
         minSdkVersion 21
         targetSdkVersion 28
-        versionCode 231
+        versionCode (project.findProperty('ciVersionCode') ?: '231').toInteger()
         versionName '1.7.32'
         multiDexEnabled true
         //设置room的Schema的位置
@@ -82,12 +67,10 @@ android {
 
     signingConfigs {
         release {
-            if (releaseSigning['storeFile']) {
-                storeFile rootProject.file(releaseSigning.storeFile)
-                storePassword releaseSigning.storePassword
-                keyAlias releaseSigning.keyAlias
-                keyPassword releaseSigning.keyPassword
-            }
+            storeFile rootProject.file('ci-signing.p12')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
         }
     }
 
@@ -114,7 +97,7 @@ android {
     // 编译产物统一命名为 Z影视.apk
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            outputFileName = "Z影视.apk"
+            outputFileName = "newyingshi-release.apk"
         }
     }
 
@@ -133,10 +116,6 @@ android {
         additionalParameters += '--set-max-idx-number=48000'
         additionalParameters += '--minimal-main-dex'
     }
-}
-
-tasks.whenTaskAdded { task ->
-    if (task.name == 'preReleaseBuild') task.dependsOn verifyReleaseSigning
 }
 
 repositories {

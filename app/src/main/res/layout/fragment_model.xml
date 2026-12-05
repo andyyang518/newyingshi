@@ -114,6 +114,16 @@
                             <TextView android:id="@+id/tvScaleType" style="@style/SettingRowValue" />
                             <TextView style="@style/SettingRowArrow" />
                         </LinearLayout>
+
+                        <View style="@style/SettingDivider" />
+
+                        <LinearLayout
+                            android:id="@+id/llControlMode"
+                            style="@style/SettingRow">
+                            <TextView style="@style/SettingRowTitle" android:text="操作偏好" />
+                            <TextView android:id="@+id/tvControlMode" style="@style/SettingRowValue" />
+                            <TextView style="@style/SettingRowArrow" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <TextView

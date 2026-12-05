@@ -26,6 +26,10 @@ public class HawkConfig {
     public static final String DEFAULT_PARSE = "parse_default";
     public static final String DEBUG_OPEN = "debug_open";
     public static final String SENIOR_MODE = "senior_mode";
+    /** 操作偏好：0=电视遥控（默认），1=平板触控（开启全部触摸手势/边缘滑动/长按加速） */
+    public static final String CONTROL_MODE = "control_mode";
+    public static final int CONTROL_MODE_TV = 0;
+    public static final int CONTROL_MODE_TABLET = 1;
     public static final String REMOTE_KEY_SOUND = "remote_key_sound";
     public static final String AUTO_UPDATE_CHECK = "auto_update_check";
     public static final String IJK_CODEC = "ijk_codec";
