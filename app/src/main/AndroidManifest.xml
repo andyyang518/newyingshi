@@ -44,6 +44,11 @@
             android:theme="@style/Theme.NewYingShi.Fullscreen" />
 
         <activity
+            android:name=".ui.LiveActivity"
+            android:exported="false"
+            android:screenOrientation="landscape" />
+
+        <activity
             android:name=".ui.SettingsActivity"
             android:exported="false" />
     </application>
