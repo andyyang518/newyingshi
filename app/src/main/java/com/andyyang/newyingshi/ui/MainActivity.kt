@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
         loadConfig()
     }
 
+    private fun isDirectApi(api: String): Boolean =
+        api.startsWith("http://") || api.startsWith("https://")
+
     private fun loadConfig() {
         val url = App.from(this).configStore.configUrl
         if (url.isBlank()) {
@@ -63,7 +66,15 @@ class MainActivity : AppCompatActivity() {
                         binding.categoryContainer.addView(liveView)
                     }
                     val savedKey = App.from(this@MainActivity).configStore.selectedSiteKey
-                    val site = cfg.site.firstOrNull { it.key == savedKey } ?: cfg.site.first()
+                    val site = cfg.site.firstOrNull { it.key == savedKey && isDirectApi(it.api) }
+                        ?: cfg.site.firstOrNull { isDirectApi(it.api) }
+                    if (site == null) {
+                        binding.progressBar.visibility = View.GONE
+                        binding.tvEmpty.visibility = View.VISIBLE
+                        binding.tvEmpty.text = "配置中未找到可直接访问的 MacCMS 站点（当前版本不支持 spider/JS 站点）"
+                        return@onSuccess
+                    }
+                    binding.tvEmpty.visibility = View.GONE
                     selectSite(site)
                 }
                 .onFailure { e ->
