@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">新影视</string>
+    <string name="nav_home">首页</string>
+    <string name="nav_search">搜索</string>
+    <string name="nav_history">历史</string>
+    <string name="nav_settings">设置</string>
+    <string name="config_url_hint">输入配置地址（JSON）</string>
+    <string name="config_save">保存配置</string>
+    <string name="config_saved">配置已保存</string>
+    <string name="config_empty">尚未配置接口地址</string>
+    <string name="no_content">暂无内容</string>
+    <string name="loading">加载中…</string>
+    <string name="error_network">网络请求失败</string>
+    <string name="player_info">播放信息</string>
+    <string name="player_switch_kernel">切换内核</string>
+    <string name="play_error">播放失败</string>
+    <string name="clear_history">清空历史</string>
+    <string name="about_title">关于</string>
+    <string name="about_text">新影视 - 开源空壳聚合播放器\n本项目不内置任何影视内容，仅提供客户端能力。\n请自行确保所用接口具备合法授权。</string>
+</resources>
