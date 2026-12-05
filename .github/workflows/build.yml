@@ -20,10 +20,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
+      - name: Prepare fixed CI signing keystore
+        run: |
+          openssl pkcs12 -export \
+            -inkey signing/ci-key.pem \
+            -in signing/ci-cert.pem \
+            -out app/ci-signing.p12 \
+            -passout pass:android \
+            -name androiddebugkey
+      - name: Build release APK
+        run: gradle assembleRelease -PciVersionCode=${{ github.run_number }} --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: newyingshi-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: newyingshi-release
+          path: app/build/outputs/apk/release/*.apk
