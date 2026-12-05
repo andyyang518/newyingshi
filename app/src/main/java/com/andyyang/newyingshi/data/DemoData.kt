@@ -35,7 +35,7 @@ object DemoData {
             vodDirector = "Blender Foundation",
             vodContent = "开放授权样片，用于验证详情页、选集、播放与历史记录。",
             vodPlayFrom = "演示线路",
-            vodPlayUrl = "预告片$https://media.w3.org/2010/05/sintel/trailer.mp4"
+            vodPlayUrl = "预告片\$https://media.w3.org/2010/05/sintel/trailer.mp4"
         ),
         VodItem(
             vodId = "bunny-trailer",
@@ -47,7 +47,7 @@ object DemoData {
             vodDirector = "Blender Foundation",
             vodContent = "开放授权样片，用于验证 FSPlayer / Media3 双内核播放。",
             vodPlayFrom = "演示线路",
-            vodPlayUrl = "预告片$https://media.w3.org/2010/05/bunny/trailer.mp4"
+            vodPlayUrl = "预告片\$https://media.w3.org/2010/05/bunny/trailer.mp4"
         )
     )
 }
