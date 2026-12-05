@@ -9,6 +9,8 @@ def releaseSigningFile = rootProject.file('release-signing.properties')
 if (releaseSigningFile.exists()) releaseSigningFile.withInputStream { releaseSigning.load(it) }
 
 
+println "=== DIAG: plugins=" + project.plugins.collect { it.class.name } + " gradle=" + gradle.gradleVersion + " java=" + System.getProperty("java.version")
+
 android {
     compileSdkVersion 30
     buildToolsVersion "30.0.3"
