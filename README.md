@@ -31,6 +31,10 @@ Kotlin + 传统 XML 布局（无 Compose，与 6.2.10 一致）+ FSPlayer 1.1.1 
 其中 FSPlayer 为 LGPL-2.1-or-later 开源项目（github.com/debugly/fsplayer），非闭源，
 可用于开源工程；因此内核选型与 6.2.10 保持一致，而非替换为纯 Media3。
 
+## 演示模式
+
+未配置接口地址时自动进入演示模式，内置两条开放授权样片元数据（Sintel / Big Buck Bunny，来源 media.w3.org），可直接验证分类、详情、选集、播放、历史与双内核切换。配置自己的 MacCMS 地址后自动切换到用户配置。
+
 ## 构建与覆盖安装
 
 ```bash
