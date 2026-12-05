@@ -4,13 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import com.andyyang.newyingshi.App
 import com.andyyang.newyingshi.R
 import com.andyyang.newyingshi.data.AppConfig
+import com.andyyang.newyingshi.data.DemoData
 import com.andyyang.newyingshi.data.SiteConfig
 import com.andyyang.newyingshi.data.VodItem
 import com.andyyang.newyingshi.databinding.ActivityMainBinding
@@ -41,9 +41,10 @@ class MainActivity : AppCompatActivity() {
     private fun loadConfig() {
         val url = App.from(this).configStore.configUrl
         if (url.isBlank()) {
-            binding.tvHint.text = getString(R.string.config_empty)
-            binding.tvHint.setOnClickListener { openSettings() }
-            Toast.makeText(this, R.string.config_empty, Toast.LENGTH_LONG).show()
+            config = DemoData.config
+            binding.tvHint.text = "演示模式 · 长按打开设置"
+            binding.tvHint.setOnLongClickListener { openSettings(); true }
+            selectSite(DemoData.site)
             return
         }
         binding.progressBar.visibility = View.VISIBLE
@@ -53,7 +54,6 @@ class MainActivity : AppCompatActivity() {
                     config = cfg
                     binding.tvHint.text = "站点: ${cfg.site.size} 个 · 直播: ${cfg.live.size} 个 · 长按打开设置"
                     binding.tvHint.setOnLongClickListener { openSettings(); true }
-                    // 直播入口：在分类栏首位插入"直播"按钮
                     if (cfg.live.isNotEmpty()) {
                         val liveView = TextView(this@MainActivity).apply {
                             text = "直播"
