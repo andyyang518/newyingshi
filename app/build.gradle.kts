@@ -3,6 +3,10 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val ciVersionCode = (project.findProperty("ciVersionCode") as String?)?.toIntOrNull()
+val ciKeystoreFile = file("ci-signing.p12")
+val hasCiKeystore = ciKeystoreFile.exists()
+
 android {
     namespace = "com.andyyang.newyingshi"
     compileSdk = 35
@@ -11,12 +15,39 @@ android {
         applicationId = "com.andyyang.newyingshi"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = ciVersionCode ?: 2
+        versionName = "0.1.1"
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            if (hasCiKeystore) {
+                storeFile = ciKeystoreFile
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+                storeType = "PKCS12"
+            }
+        }
+        if (hasCiKeystore) {
+            create("release") {
+                storeFile = ciKeystoreFile
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+                storeType = "PKCS12"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
+            if (hasCiKeystore) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
