@@ -15,15 +15,15 @@ class Media3Engine(private val context: Context) : PlayerEngine {
     private var listener: PlayerListener? = null
 
     override fun setSurface(holder: SurfaceHolder) {
-        ensurePlayer().setSurfaceHolder(holder)
+        ensurePlayer().setVideoSurfaceHolder(holder)
     }
 
     override fun setSurface(surface: Surface) {
-        ensurePlayer().setSurface(surface)
+        ensurePlayer().setVideoSurface(surface)
     }
 
     override fun setSurface(texture: SurfaceTexture) {
-        ensurePlayer().setSurface(Surface(texture))
+        ensurePlayer().setVideoSurface(Surface(texture))
     }
 
     override fun setDataSource(url: String) {
@@ -76,7 +76,7 @@ class Media3Engine(private val context: Context) : PlayerEngine {
 
     fun currentInfo(): PlayerInfo {
         val p = player ?: return PlayerInfo(kernel = kernelName())
-        val format = p.currentVideoSize.let { "${it.width}x${it.height}" }
+        val format = p.videoSize.let { "${it.width}x${it.height}" }
         return PlayerInfo(
             kernel = kernelName(),
             resolution = format,
