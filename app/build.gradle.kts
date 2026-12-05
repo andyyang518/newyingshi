@@ -55,7 +55,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     // Player: FSPlayer primary (LGPL-2.1-or-later), Media3 ExoPlayer fallback (Apache-2.0)
-    implementation("io.github.debugly:fsplayer:1.1.2")
+    implementation("io.github.debugly:fsplayer:1.1.1")
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
