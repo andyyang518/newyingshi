@@ -1,0 +1,31 @@
+NewYingShi (新影视)
+Copyright 2026 andyyang518
+
+This product includes third-party components under their own licenses:
+
+1. FSPlayer (com.debugly.fsplayer)
+   License: LGPL-2.1-or-later
+   Source: https://github.com/debugly/fsplayer
+   Used as a dynamically linked Gradle dependency (io.github.debugly:fsplayer).
+   FSPlayer itself is based on ijkplayer (bilibili), also LGPL-2.1-or-later.
+   In compliance with LGPL, the upstream source remains available and users may
+   replace the library. Do not statically embed or modify FSPlayer without
+   honoring LGPL obligations.
+
+2. Media3 ExoPlayer (androidx.media3)
+   License: Apache-2.0
+   Source: https://github.com/androidx/media
+
+3. OkHttp (com.squareup.okhttp3)
+   License: Apache-2.0
+
+4. Gson (com.google.code.gson)
+   License: Apache-2.0
+
+5. Coil (io.coil-kt)
+   License: Apache-2.0
+
+No video content, site configuration, or copyrighted media is bundled with
+this application. The app is a client shell only; all endpoints are supplied
+by the user. Users are responsible for ensuring their own endpoints are
+legally authorized.
