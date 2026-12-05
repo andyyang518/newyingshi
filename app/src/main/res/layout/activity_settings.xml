@@ -47,6 +47,21 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="播放器内核"
+            android:textColor="#FFB0B0B8"
+            android:textSize="15sp"
+            android:layout_marginTop="24dp" />
+
+        <Button
+            android:id="@+id/btnKernel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="切换内核"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="@string/about_title"
             android:textColor="#FFE57A21"
             android:textSize="18sp"
