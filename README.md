@@ -8,6 +8,7 @@
 - **用户自带接口**：所有站点配置由用户自行提供，须自行确认接口具备合法授权。
 - **双内核**：FSPlayer 为主，Media3 ExoPlayer 为备。
 - **纯本地数据**：配置与观看历史仅存本机 `SharedPreferences`，无账号、无遥测、无云端上传。
+- **协议范围**：仅支持 MacCMS 直接 JSON 接口；已兼容 TVBox 配置中的 `sites` / `lives` 字段，但 spider/JS 站点不在当前版本支持范围。
 
 ## 功能（v0.1.0）
 
