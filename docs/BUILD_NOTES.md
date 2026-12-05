@@ -15,7 +15,7 @@ CI 工作流已改为使用 `gradle/actions/setup-gradle` 提供的 Gradle 8.7�
 `app/build.gradle.kts` 中的版本号为编写时的合理取值，未经过 Maven 解析验证：
 - AGP 8.5.2 / Kotlin 1.9.24 / Gradle 8.7
 - compileSdk 35 / minSdk 24 / targetSdk 35
-- FSPlayer 1.1.2（`io.github.debugly:fsplayer:1.1.2`）
+- FSPlayer 1.1.1（`io.github.debugly:fsplayer:1.1.1`）
 - Media3 1.4.1
 
 若解析失败，以 Maven Central / Google Maven 上实际可用版本为准。
@@ -27,7 +27,7 @@ CI 工作流已改为使用 `gradle/actions/setup-gradle` 提供的 Gradle 8.7�
 `setOnCompletionListener`, `setOnErrorListener`, `setOnInfoListener`。
 
 可选信息接口（getFps / getBitrate / getVideoDecoder / getColorSpace / getDroppedFrames）
-通过**反射**调用，签名不匹配时返回 `--`，不会导致编译失败。若 FSPlayer 1.1.2 的实际
+通过**反射**调用，签名不匹配时返回 `--`，不会导致编译失败。若 FSPlayer 1.1.1 的实际
 方法名不同，仅需调整 `collectInfo()` 中的字符串，不影响主流程。
 
 Media3 的 `setSurfaceHolder(SurfaceHolder)` 在 1.4.1 中可用；若编译报错，
@@ -47,3 +47,10 @@ Media3 的 `setSurfaceHolder(SurfaceHolder)` 在 1.4.1 中可用；若编译报�
 - 未实现直播 / EPG 模块（MVP 范围外）
 - 未实现搜索页（协议层已预留 `loadVodList(keyword)`）
 - 未实现飞鼠 / 手机遥控（协议层已预留）
+
+## 5. 覆盖安装与签名（2026-12-05 更新）
+- CI 构建改为 `assembleRelease`，产物 `app/build/outputs/apk/release/app-release.apk`。
+- `signing/ci-key.pem` 与 `signing/ci-cert.pem` 为固定签名材料；工作流先用 openssl 生成
+  `app/ci-signing.p12`（已加入 `.gitignore`），再由 Gradle 以 PKCS12 方式签名。
+- `versionCode` 由 `-PciVersionCode=${{ github.run_number }}` 注入，保证单调递增；本地默认 `2`。
+- 因此后续 APK 可覆盖安装。旧临时 debug 签名包升级到新包需卸载一次。
