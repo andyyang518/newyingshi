@@ -31,10 +31,7 @@ class LiveActivity : AppCompatActivity() {
         recyclerView.layoutManager = GridLayoutManager(this, 4)
 
         val rawUrl = intent.getStringExtra(EXTRA_LIVE_URL).orEmpty()
-        val channels = intent.getParcelableExtraCompat(EXTRA_CHANNELS)
-        if (channels != null) {
-            showChannels(channels)
-        } else if (rawUrl.isNotBlank()) {
+        if (rawUrl.isNotBlank()) {
             load(rawUrl)
         } else {
             tvEmpty.visibility = View.VISIBLE
@@ -87,10 +84,6 @@ class LiveActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_LIVE_URL = "live_url"
-        const val EXTRA_CHANNELS = "channels"
     }
 }
 
-private fun <T> android.os.Bundle.getParcelableExtraCompat(key: String): T? =
-    @Suppress("DEPRECATION")
-    getParcelable<T>(key)
