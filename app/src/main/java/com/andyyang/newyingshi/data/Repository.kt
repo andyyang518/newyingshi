@@ -53,6 +53,11 @@ class Repository(private val configStore: ConfigStore) {
         }
     }
 
+    /** Fetches a user-supplied M3U/TXT live playlist and parses it into channels. */
+    suspend fun loadLivePlaylist(url: String): Result<List<LiveChannel>> = withContext(Dispatchers.IO) {
+        runCatching { LivePlaylistParser.parse(get(url.trim())) }
+    }
+
     suspend fun loadDetail(site: SiteConfig, vodId: String): Result<VodItem> = withContext(Dispatchers.IO) {
         runCatching {
             val body = get("${site.api.trimEnd('/')}?ac=videolist&ids=$vodId")
