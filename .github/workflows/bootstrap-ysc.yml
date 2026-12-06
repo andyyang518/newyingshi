@@ -1,0 +1,38 @@
+name: bootstrap-ysc-base
+
+on:
+  push:
+    paths:
+      - '.ysc-trigger'
+
+permissions:
+  contents: write
+
+jobs:
+  import-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base source (4.9.9 lineage, complete AAR set)
+        run: |
+          git clone --depth 1 --branch main https://github.com/kknifer7/TV-K.git /tmp/upstream
+          rm -rf /tmp/upstream/.git
+          ls -la /tmp/upstream/app/libs | head -20
+
+      - name: Replace working tree with base source
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/upstream/. .
+          ls -la | head -30
+
+      - name: Commit and push to ysc-base
+        run: |
+          git config user.name "bootstrap-bot"
+          git config user.email "bootstrap@users.noreply.github.com"
+          git add -A
+          git commit -m "bootstrap: import FongMi 4.9.9 lineage base (complete AAR set)"
+          git push origin HEAD:ysc-base
