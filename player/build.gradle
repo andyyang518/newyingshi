@@ -1,8 +1,6 @@
-plugins {
-    id 'com.android.library'
-}
+apply plugin: 'com.android.library'
 
-android {
+def _androidCfg = {
     compileSdkVersion 30
 
     defaultConfig {
@@ -32,6 +30,9 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 }
+_androidCfg.delegate = project.extensions.getByName('android')
+_androidCfg.resolveStrategy = Closure.DELEGATE_FIRST
+_androidCfg.call()
 
 repositories {
     flatDir {
