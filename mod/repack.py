@@ -125,7 +125,8 @@ def inject_attr(attr):
 
 
 def run(cmd, **kw):
-    return subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True, text=True, **kw)
+    return subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True, text=True,
+                          errors="replace", **kw)
 
 
 def build_and_sign():
@@ -163,8 +164,7 @@ def build_and_sign():
             sys.exit(1)
     log("产物:", OUT, os.path.getsize(OUT) // 1024 // 1024, "MB")
     # 校验包名是否写入成功
-    r = run(["unzip", "-p", OUT, "AndroidManifest.xml"])
-    raw = run(["bash", "-c", f"unzip -p '{OUT}' AndroidManifest.xml | strings | grep -c 'com.studio.osc'"])
+    raw = run(["bash", "-c", "unzip -p '%s' AndroidManifest.xml | strings | grep -c 'com.studio.osc' || true" % OUT])
     log("清单中 com.studio.osc 出现次数:", (raw.stdout or "").strip())
 
 
