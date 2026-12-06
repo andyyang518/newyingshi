@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- 侧栏条目：选中态（非焦点） —— 优雅的微透磨砂底，指示当前位置但不喧宾夺主，彻底去除青蓝霓虹 -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <corners android:radius="@dimen/radius_10" />
-    <solid android:color="#26FFFFFF" />
-    <stroke
-        android:width="@dimen/vs_1"
-        android:color="#33FFFFFF" />
-</shape>
