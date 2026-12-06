@@ -25,9 +25,8 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq apksigner zipalign > /dev/null
+          sudo apt-get install -y -qq apksigner zipalign unzip > /dev/null
           curl -sL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
-          ls -lh apktool.jar
           java -jar apktool.jar --version
 
       - name: Prepare signing keystore
@@ -45,133 +44,16 @@ jobs:
       - name: Decode
         run: |
           java -jar apktool.jar d -f -o dec/mobile base/mobile.apk > /dev/null
-          echo "--- 顶层 ---"; ls dec/mobile
-          echo "--- mipmap 目录 ---"; ls -d dec/mobile/res/mipmap-* | head -20
+          ls dec/mobile
 
-      - name: Patch resources
+      - name: Repack and sign
         run: |
-          python3 - <<'PY'
-import os, re, io, glob, shutil
-
-BLACKLIST = ['android:pageSizeCompat', 'android:windowOptOutEdgeToEdgeEnforcement',
-             'android:windowLayoutInDisplayCutoutMode']
-
-root = 'dec/mobile'
-yml = os.path.join(root, 'apktool.yml')
-s = io.open(yml, encoding='utf-8').read()
-s = re.sub(r'versionCode: .*', 'versionCode: 2010', s, count=1)
-s = re.sub(r'versionName: .*', "versionName: '2.1.0'", s, count=1)
-s = s.replace('renameManifestPackage: null', 'renameManifestPackage: com.studio.osc')
-if 'renameManifestPackage' not in s:
-    s = s.replace('versionInfo:', 'renameManifestPackage: com.studio.osc\nversionInfo:')
-io.open(yml, 'w', encoding='utf-8').write(s)
-print('yml ok')
-
-sp = os.path.join(root, 'res/values/strings.xml')
-t = io.open(sp, encoding='utf-8').read()
-t2 = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>Z影视\g<2>', t)
-if t2 == t:
-    t2 = t.replace('</resources>', '    <string name="app_name">Z影视</string>\n</resources>')
-io.open(sp, 'w', encoding='utf-8').write(t2)
-print('app_name patched')
-
-mf = os.path.join(root, 'AndroidManifest.xml')
-m = io.open(mf, encoding='utf-8').read()
-for bad in BLACKLIST:
-    m = re.sub(r' ' + re.escape(bad) + r'="[^"]*"', '', m)
-for attr in ('android:authorities', 'android:permission', 'android:readPermission',
-             'android:writePermission', 'android:targetPackage'):
-    m = re.sub(r'(' + re.escape(attr) + r'=")com\.fongmi\.android\.tv\.', r'\g<1>com.studio.osc.', m)
-io.open(mf, 'w', encoding='utf-8').write(m)
-print('manifest patched, 残留旧包名:', m.count('com.fongmi.android.tv'))
-
-for d in glob.glob(os.path.join(root, 'res/mipmap-anydpi*')):
-    shutil.rmtree(d, ignore_errors=True)
-n = 0
-for src in glob.glob('mod/icon/ic_launcher_*.png'):
-    dens = os.path.basename(src).rsplit('_', 1)[-1].split('.')[0]
-    for name in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher.webp', 'ic_launcher_round.webp'):
-        dst = os.path.join(root, 'res', 'mipmap-' + dens, name)
-        if os.path.isdir(os.path.dirname(dst)):
-            shutil.copyfile(src, dst)
-            n += 1
-print('图标替换', n, '个')
-PY
-
-      - name: Neutralize self updater
-        run: |
-          cnt=0
-          for f in $(grep -rl "FongMi/Release" dec/mobile/smali* 2>/dev/null); do
-            sed -i 's|FongMi/Release|ZingMod/Release|g' "$f"
-            cnt=$((cnt+1))
-          done
-          echo "更新器字符串改写文件数: $cnt"
-
-      - name: Bypass runtime module signature check
-        run: |
-          python3 - <<'PY'
-import glob, io, re, sys
-
-targets = glob.glob('dec/mobile/smali*/com/github/catvod/utils/RuntimeModule.smali')
-if not targets:
-    print('未找到 RuntimeModule.smali，跳过')
-    sys.exit(0)
-path = targets[0]
-lines = io.open(path, encoding='utf-8').read().splitlines()
-out, i, patched = [], 0, 0
-while i < len(lines):
-    line = lines[i]
-    if line.startswith('.method') and 'verifyPackage(Landroid/content/pm/PackageInfo;)V' in line:
-        out.append(line)
-        out.append('    .locals 0')
-        out.append('')
-        out.append('    return-void')
-        while i < len(lines) and not lines[i].startswith('.end method'):
-            i += 1
-        out.append(lines[i])
-        patched += 1
-    else:
-        out.append(line)
-    i += 1
-io.open(path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
-print('verifyPackage 已置空:', patched)
-PY
-
-      - name: Build with resource auto-fix
-        run: |
-          set -u
-          mkdir -p out
-          ok=0
-          for i in $(seq 1 10); do
-            echo "=== 构建尝试 $i ==="
-            if java -jar apktool.jar b dec/mobile -o out/mobile-unsigned.apk > /tmp/b.log 2>&1; then ok=1; break; fi
-            matches=$(grep -oE "attribute [a-zA-Z0-9_]+ \(aka" /tmp/b.log | awk '{print $2}' | sort -u || true)
-            echo "缺失属性: ${matches:-无}"
-            if [ -z "$matches" ]; then tail -30 /tmp/b.log; break; fi
-            for a in $matches; do
-              python3 - "$a" <<'PY'
-import sys, io, os
-attr = sys.argv[1]
-p = 'dec/mobile/res/values/attrs.xml'
-s = io.open(p, encoding='utf-8').read() if os.path.exists(p) else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
-if 'name="%s"' % attr not in s:
-    s = s.replace('</resources>', '    <attr name="%s" />\n</resources>' % attr)
-    io.open(p, 'w', encoding='utf-8').write(s)
-    print('  注入属性', attr)
-PY
-            done
-          done
-          if [ "$ok" != "1" ]; then echo "构建失败"; exit 1; fi
-          zipalign -f -p 4 out/mobile-unsigned.apk out/mobile-aligned.apk
-          apksigner sign --ks signing/mods.p12 --ks-pass pass:android --key-pass pass:android \
-            --ks-key-alias android --out "out/Z影视-2.1.0-mobile.apk" out/mobile-aligned.apk
-          apksigner verify --print-certs "out/Z影视-2.1.0-mobile.apk" | head -4
-          ls -lh out/
+          python3 mod/repack.py 2>&1 | tail -60
 
       - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: mod-apk-mobile
-          path: out/Z影视-2.1.0-mobile.apk
+          path: out/Z影视-*-mobile.apk
           if-no-files-found: warn
