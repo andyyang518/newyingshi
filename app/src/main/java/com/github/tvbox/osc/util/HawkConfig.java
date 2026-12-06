@@ -26,7 +26,7 @@ public class HawkConfig {
     public static final String DEFAULT_PARSE = "parse_default";
     public static final String DEBUG_OPEN = "debug_open";
     public static final String SENIOR_MODE = "senior_mode";
-    /** 操作偏好：0=电视遥控（默认），1=平板触控（开启全部触摸手势/边缘滑动/长按加速） */
+    /** 操作偏好：0=电视遥控，1=平板触控（默认，开启全部触摸手势/边缘滑动/长按加速） */
     public static final String CONTROL_MODE = "control_mode";
     public static final int CONTROL_MODE_TV = 0;
     public static final int CONTROL_MODE_TABLET = 1;
@@ -72,7 +72,14 @@ public class HawkConfig {
     public static final int HOME_LAYOUT_APPLE_TV = 1;     // Apple TV 悬浮顶栏
     public static final int HOME_LAYOUT_DRAWER = 2;       // Netflix 动态抽屉
     public static final int HOME_LAYOUT_IMMERSIVE = 3;    // 极简全屏画报沉浸
-    public static final int HOME_LAYOUT_DEFAULT = HOME_LAYOUT_IMMERSIVE; // 默认使用极简全屏画报沉浸
+    public static final int HOME_LAYOUT_DEFAULT = HOME_LAYOUT_APPLE_TV; // 默认影视仓式顶栏布局（双行导航）
+    /** 首页海报列数：影视仓经典布局下的网格列数 */
+    /** 影视仓布局一次性迁移标记：升级后默认切到影视仓经典布局，之后保留用户选择 */
+    public static final String HOME_LAYOUT_OSC_APPLIED = "home_layout_apple_tv_applied";
+    public static final String HOME_GRID_SPAN = "home_grid_span";
+    public static final int HOME_GRID_SPAN_DEFAULT = 5;
+    /** 首页推荐默认值一次性迁移标记：升级后默认切到豆瓣热播，之后用户手动选择不再覆盖 */
+    public static final String HOME_REC_DEFAULT_APPLIED = "home_rec_default_douban_v1";
     public static final String HOME_REC = "home_rec"; // 0 豆瓣热播 1 数据源推荐 2 历史
     public static final String HOME_DOUBAN_CACHE = "home_douban_cache"; // 最近一次成功的豆瓣热播列表，限流时兜底
     public static final String HOME_DOUBAN_CACHE_UPDATED_AT = "home_douban_cache_updated_at";
@@ -100,4 +107,16 @@ public class HawkConfig {
     public static final String LIVE_CONNECT_TIMEOUT = "live_connect_timeout";
     public static final String LIVE_SHOW_NET_SPEED = "live_show_net_speed";
     public static final String LIVE_SHOW_TIME = "live_show_time";
+    /** 增强分组：模糊搜索（拼音首字母/近似匹配） */
+    public static final String ENHANCE_FUZZY_SEARCH = "enhance_fuzzy_search";
+    /** 增强分组：播放失败自动换源 */
+    public static final String ENHANCE_AUTO_CHANGE_SOURCE = "enhance_auto_change_source";
+    /** 增强分组：历史记录同名合并 */
+    public static final String ENHANCE_HISTORY_MERGE = "enhance_history_merge";
+    /** 增强分组：点击剧集直接全屏播放 */
+    public static final String ENHANCE_AUTO_FULLSCREEN = "enhance_auto_fullscreen";
+    /** 增强分组：去广告（跳过片头广告/弹窗推广位） */
+    public static final String ENHANCE_AD_BLOCK = "enhance_ad_block";
+    /** 增强分组：全局无痕（不写历史、不记搜索词） */
+    public static final String ENHANCE_INCOGNITO = "enhance_incognito";
 }

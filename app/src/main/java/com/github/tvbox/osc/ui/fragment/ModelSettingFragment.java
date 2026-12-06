@@ -18,6 +18,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.github.tvbox.osc.api.ApiConfig;
+import com.github.tvbox.osc.event.RefreshEvent;
 import com.github.tvbox.osc.base.BaseActivity;
 import com.github.tvbox.osc.base.BaseLazyFragment;
 import com.github.tvbox.osc.bean.IJKCode;
@@ -65,16 +66,17 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private static final int GROUP_PLAY = 0;
     private static final int GROUP_HOME = 1;
     private static final int GROUP_DATA = 2;
-    private static final int GROUP_ABOUT = 3;
+    private static final int GROUP_ENHANCE = 3;
+    private static final int GROUP_ABOUT = 4;
 
     private static final String[] LANGUAGE_CODES = {"", "zh", "en", "ja", "ko", "fr", "de", "es"};
     private static final String[] LANGUAGE_NAMES = {"自动选择", "中文 zh", "英文 en", "日语 ja",
             "韩语 ko", "法语 fr", "德语 de", "西班牙语 es"};
-    private static final String[] NAV_TITLES = {"播放", "首页与搜索", "数据与缓存", "关于"};
+    private static final String[] NAV_TITLES = {"播放", "首页与搜索", "数据与缓存", "增强", "关于"};
 
     private View[] navItems;
     private View[] groups;
-    private final int[] lastGroupFocusId = {R.id.llPlay, R.id.llHomeApi, R.id.llApi, R.id.llAbout};
+    private final int[] lastGroupFocusId = {R.id.llPlay, R.id.llHomeApi, R.id.llApi, R.id.llEnhanceFuzzy, R.id.llAbout};
 
     private TextView tvDebugOpen;
     private TextView tvMediaCodec;
@@ -104,6 +106,13 @@ public class ModelSettingFragment extends BaseLazyFragment {
     private CapsuleSwitch switchAutoUpdate;
     private CapsuleSwitch switchRemoteKeySound;
     private CapsuleSwitch switchSeniorMode;
+    private CapsuleSwitch switchEnhanceFuzzy;
+    private CapsuleSwitch switchEnhanceAutoSource;
+    private CapsuleSwitch switchEnhanceHistoryMerge;
+    private CapsuleSwitch switchEnhanceFullscreen;
+    private CapsuleSwitch switchEnhanceAdBlock;
+    private CapsuleSwitch switchEnhanceIncognito;
+    private TextView tvResetApp;
     private ApiDialog mApiDialog = null;
     private CloudDriveDialog mCloudDriveDialog = null;
     private int easterEggClicks;
@@ -142,6 +151,7 @@ public class ModelSettingFragment extends BaseLazyFragment {
         bindPlayback();
         bindHome();
         bindData();
+        bindEnhance();
         bindAbout();
         refreshDataGroupStats();
         if (navItems != null && navItems.length > 0) {
@@ -182,10 +192,18 @@ public class ModelSettingFragment extends BaseLazyFragment {
         switchAutoUpdate = findViewById(R.id.switchAutoUpdate);
         switchRemoteKeySound = findViewById(R.id.switchRemoteKeySound);
         switchSeniorMode = findViewById(R.id.switchSeniorMode);
+        switchEnhanceFuzzy = findViewById(R.id.switchEnhanceFuzzy);
+        switchEnhanceAutoSource = findViewById(R.id.switchEnhanceAutoSource);
+        switchEnhanceHistoryMerge = findViewById(R.id.switchEnhanceHistoryMerge);
+        switchEnhanceFullscreen = findViewById(R.id.switchEnhanceFullscreen);
+        switchEnhanceAdBlock = findViewById(R.id.switchEnhanceAdBlock);
+        switchEnhanceIncognito = findViewById(R.id.switchEnhanceIncognito);
+        tvResetApp = findViewById(R.id.tvResetApp);
         navItems = new View[]{findViewById(R.id.navPlay), findViewById(R.id.navHome),
-                findViewById(R.id.navData), findViewById(R.id.navAbout)};
+                findViewById(R.id.navData), findViewById(R.id.navEnhance), findViewById(R.id.navAbout)};
         groups = new View[]{findViewById(R.id.groupPlay), findViewById(R.id.groupHome),
-                findViewById(R.id.groupData), findViewById(R.id.groupAbout)};
+                findViewById(R.id.groupData), findViewById(R.id.groupEnhance),
+                findViewById(R.id.groupAbout)};
     }
 
     /** 左侧导航：焦点或点击切换分组，右侧只显示当前分组，并记忆每组最后聚焦行 */
@@ -277,6 +295,75 @@ public class ModelSettingFragment extends BaseLazyFragment {
     }
 
     /** 开关类设置用胶囊开关显示状态，整行点击切换 */
+    /** 增强分组：6 个纯逻辑开关 + 重置 App，全部不依赖原生库 */
+    private void bindEnhance() {
+        bindEnhanceSwitch(R.id.llEnhanceFuzzy, switchEnhanceFuzzy, HawkConfig.ENHANCE_FUZZY_SEARCH, "模糊搜索");
+        bindEnhanceSwitch(R.id.llEnhanceAutoSource, switchEnhanceAutoSource, HawkConfig.ENHANCE_AUTO_CHANGE_SOURCE, "播放失败自动换源");
+        bindEnhanceSwitch(R.id.llEnhanceHistoryMerge, switchEnhanceHistoryMerge, HawkConfig.ENHANCE_HISTORY_MERGE, "历史同名合并");
+        bindEnhanceSwitch(R.id.llEnhanceFullscreen, switchEnhanceFullscreen, HawkConfig.ENHANCE_AUTO_FULLSCREEN, "点击剧集直接全屏");
+        bindEnhanceSwitch(R.id.llEnhanceAdBlock, switchEnhanceAdBlock, HawkConfig.ENHANCE_AD_BLOCK, "跳过片头广告");
+        bindEnhanceSwitch(R.id.llEnhanceIncognito, switchEnhanceIncognito, HawkConfig.ENHANCE_INCOGNITO, "全局无痕");
+
+        if (tvResetApp != null) {
+            tvResetApp.setText("恢复出厂默认");
+        }
+        View resetRow = findViewById(R.id.llResetApp);
+        if (resetRow != null) {
+            resetRow.setOnClickListener(v -> {
+                FastClickCheckUtil.check(v);
+                confirmResetApp();
+            });
+        }
+    }
+
+    private void bindEnhanceSwitch(int rowId, CapsuleSwitch sw, final String key, final String label) {
+        View row = findViewById(rowId);
+        if (row == null || sw == null) return;
+        boolean on = Hawk.get(key, false);
+        sw.setChecked(on);
+        row.setContentDescription(label + "，" + (on ? "已开启" : "已关闭"));
+        row.setOnClickListener(v -> {
+            FastClickCheckUtil.check(v);
+            boolean enabled = !Hawk.get(key, false);
+            Hawk.put(key, enabled);
+            sw.setChecked(enabled);
+            row.setContentDescription(label + "，" + (enabled ? "已开启" : "已关闭"));
+            Toast.makeText(mActivity, label + (enabled ? "已开启" : "已关闭"), Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    /** 重置 App：保留配置地址与置顶配置，其余本地设置全部清空 */
+    private void confirmResetApp() {
+        new android.app.AlertDialog.Builder(mActivity)
+                .setTitle("重置 App")
+                .setMessage("将清空除「配置地址」与「置顶配置」之外的全部本地设置，包括首页缓存、观看历史、收藏与播放偏好。该操作不可撤销。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("确认重置", (dialog, which) -> resetApp())
+                .show();
+    }
+
+    private void resetApp() {
+        String apiUrl = Hawk.get(HawkConfig.API_URL, ApiConfig.DEFAULT_URL);
+        String pinned = Hawk.get(HawkConfig.API_PINNED_CONFIG, "");
+        try {
+            Hawk.deleteAll();
+        } catch (Throwable ignored) {
+        }
+        if (apiUrl == null || apiUrl.trim().length() == 0) {
+            apiUrl = ApiConfig.DEFAULT_URL;
+        }
+        Hawk.put(HawkConfig.API_URL, apiUrl);
+        if (pinned != null && pinned.trim().length() > 0) {
+            Hawk.put(HawkConfig.API_PINNED_CONFIG, pinned);
+        }
+        Hawk.put(HawkConfig.HOME_LAYOUT_STYLE, HawkConfig.HOME_LAYOUT_APPLE_TV);
+        Hawk.put(HawkConfig.HOME_LAYOUT_OSC_APPLIED, true);
+        Hawk.put(HawkConfig.HOME_REC, 0);
+        Hawk.put(HawkConfig.HOME_REC_DEFAULT_APPLIED, true);
+        EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_API_CONFIG_CHANGED));
+        Toast.makeText(mActivity, "已恢复出厂设置，返回首页后生效", Toast.LENGTH_LONG).show();
+    }
+
     private void bindToggles() {
         View autoUpdateRow = findViewById(R.id.llAutoUpdate);
         switchAutoUpdate.setChecked(Hawk.get(HawkConfig.AUTO_UPDATE_CHECK, true));
@@ -962,13 +1049,13 @@ public class ModelSettingFragment extends BaseLazyFragment {
             case HawkConfig.HOME_LAYOUT_SIDEBAR:
                 return "经典侧边栏";
             case HawkConfig.HOME_LAYOUT_APPLE_TV:
-                return "Apple TV 顶栏";
+                return "影视仓顶栏";
             case HawkConfig.HOME_LAYOUT_DRAWER:
                 return "Netflix 动态抽屉";
             case HawkConfig.HOME_LAYOUT_IMMERSIVE:
                 return "极简画报沉浸";
             default:
-                return "极简画报沉浸";
+                return "影视仓顶栏";
         }
     }
 

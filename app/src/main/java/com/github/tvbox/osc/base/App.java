@@ -78,6 +78,16 @@ public class App extends MultiDexApplication {
             Hawk.put(HawkConfig.PLAY_TYPE, HawkConfig.PLAY_TYPE_EXO);
             Hawk.put(HawkConfig.PLAY_TYPE_EXO_FORCED, true);
         }
+        // 影视仓布局迁移：升级后默认切到影视仓经典（顶部双行导航），只迁移一次，之后保留用户选择
+        if (!Hawk.get(HawkConfig.HOME_LAYOUT_OSC_APPLIED, false)) {
+            Hawk.put(HawkConfig.HOME_LAYOUT_STYLE, HawkConfig.HOME_LAYOUT_APPLE_TV);
+            Hawk.put(HawkConfig.HOME_LAYOUT_OSC_APPLIED, true);
+        }
+        // 首页推荐默认切到豆瓣热播（海报墙信息量最大），只迁移一次，之后尊重用户在设置里的选择
+        if (!Hawk.get(HawkConfig.HOME_REC_DEFAULT_APPLIED, false)) {
+            Hawk.put(HawkConfig.HOME_REC, 0);
+            Hawk.put(HawkConfig.HOME_REC_DEFAULT_APPLIED, true);
+        }
         // 固化默认配置地址：未配置过（首次安装/清除数据/手动清空）时预置，
         // 装好即有内容，用户仍可在设置里改成自己的接口
         String apiUrl = Hawk.get(HawkConfig.API_URL, "");

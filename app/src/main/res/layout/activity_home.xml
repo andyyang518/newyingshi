@@ -365,142 +365,59 @@
         android:layout_marginLeft="@dimen/home_rail_width"
         android:background="@drawable/shape_home_rail_edge_shadow" />
 
-    <!-- 顶部悬浮导航栏：供 Apple TV 顶栏模式与极简沉浸模式使用 -->
+    <!-- 顶栏（影视仓样式）：第一行分类横排 + 时间，第二行功能胶囊，常驻显示 -->
     <LinearLayout
         android:id="@+id/topNavPanel"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/vs_54"
+        android:layout_height="wrap_content"
         android:layout_gravity="top"
         android:background="@drawable/shape_home_top_nav_bar"
         android:clipChildren="false"
         android:clipToPadding="false"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingLeft="@dimen/vs_40"
-        android:paddingRight="@dimen/vs_40"
+        android:orientation="vertical"
+        android:paddingLeft="@dimen/vs_24"
+        android:paddingRight="@dimen/vs_24"
         android:paddingTop="@dimen/vs_8"
-        android:paddingBottom="@dimen/vs_4"
+        android:paddingBottom="@dimen/vs_8"
         android:visibility="gone">
 
-        <!-- 顶部快捷操作：设置、直播、历史、搜索 -->
+        <!-- 第一行：品牌 + 分类横排 + 时间 -->
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_48"
             android:gravity="center_vertical"
             android:orientation="horizontal">
-
-            <FrameLayout
-                android:id="@+id/top_layout_setting"
-                android:layout_width="@dimen/vs_42"
-                android:layout_height="@dimen/vs_42"
-                android:layout_marginLeft="@dimen/vs_8"
-                android:background="@drawable/selector_home_top_action"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:layout_width="@dimen/vs_22"
-                    android:layout_height="@dimen/vs_22"
-                    android:layout_gravity="center"
-                    android:src="@drawable/icon_setting"
-                    android:tint="@color/selector_home_rail_icon" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/top_layout_live"
-                android:layout_width="@dimen/vs_42"
-                android:layout_height="@dimen/vs_42"
-                android:layout_marginLeft="@dimen/vs_8"
-                android:background="@drawable/selector_home_top_action"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:layout_width="@dimen/vs_22"
-                    android:layout_height="@dimen/vs_22"
-                    android:layout_gravity="center"
-                    android:src="@drawable/icon_live"
-                    android:tint="@color/selector_home_rail_icon" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/top_layout_history"
-                android:layout_width="@dimen/vs_42"
-                android:layout_height="@dimen/vs_42"
-                android:layout_marginLeft="@dimen/vs_8"
-                android:background="@drawable/selector_home_top_action"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:layout_width="@dimen/vs_22"
-                    android:layout_height="@dimen/vs_22"
-                    android:layout_gravity="center"
-                    android:src="@drawable/icon_history"
-                    android:tint="@color/selector_home_rail_icon" />
-            </FrameLayout>
-
-            <FrameLayout
-                android:id="@+id/top_layout_search"
-                android:layout_width="@dimen/vs_42"
-                android:layout_height="@dimen/vs_42"
-                android:layout_marginLeft="@dimen/vs_8"
-                android:background="@drawable/selector_home_top_action"
-                android:clickable="true"
-                android:focusable="true">
-                <ImageView
-                    android:layout_width="@dimen/vs_22"
-                    android:layout_height="@dimen/vs_22"
-                    android:layout_gravity="center"
-                    android:src="@drawable/icon_search"
-                    android:tint="@color/selector_home_rail_icon" />
-            </FrameLayout>
-        </LinearLayout>
-
-        <!-- 顶部横向滚动分类列表 -->
-        <com.owen.tvrecyclerview.widget.TvRecyclerView
-            android:id="@+id/sortTopRV"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_marginLeft="@dimen/vs_12"
-            android:layout_marginRight="@dimen/vs_12"
-            android:clipChildren="false"
-            android:clipToPadding="false"
-            android:overScrollMode="never"
-            android:scrollbars="none" />
-
-        <!-- 右侧品牌标识与时间胶囊 -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/vs_38"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:background="@drawable/shape_home_top_brand_pill"
-            android:paddingLeft="@dimen/vs_14"
-            android:paddingRight="@dimen/vs_14">
 
             <TextView
                 android:id="@+id/tvTopBrand"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:letterSpacing="0.06"
-                android:shadowColor="#CC000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="2"
                 android:singleLine="true"
-                android:text="@string/app_name"
+                android:shadowColor="#CC000000"
+                android:shadowRadius="2"
+                android:text="【免费分享】"
                 android:textColor="@color/color_FFFFFF"
-                android:textSize="@dimen/ts_22"
+                android:textSize="@dimen/ts_24"
                 android:textStyle="bold" />
+
+            <com.owen.tvrecyclerview.widget.TvRecyclerView
+                android:id="@+id/sortTopRV"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/vs_16"
+                android:layout_marginRight="@dimen/vs_12"
+                android:layout_weight="1"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
+                android:scrollbars="none" />
 
             <TextView
                 android:id="@+id/tvTopDate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/vs_10"
                 android:letterSpacing="0.04"
                 android:shadowColor="#CC000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
                 android:shadowRadius="2"
                 android:singleLine="true"
                 android:textColor="@color/color_CCFFFFFF"
@@ -508,6 +425,147 @@
                 tools:text="00:00" />
         </LinearLayout>
 
+        <!-- 第二行：功能胶囊 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/vs_40"
+            android:layout_marginTop="@dimen/vs_6"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/top_layout_history"
+                style="@style/OscAction">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_20"
+                    android:layout_height="@dimen/vs_20"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_history"
+                    android:tint="@color/selector_home_rail_icon" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_8"
+                    android:focusable="false"
+                    android:singleLine="true"
+                    android:text="历史"
+                    android:textColor="@color/selector_home_rail_text"
+                    android:textSize="@dimen/ts_20" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/top_layout_live"
+                style="@style/OscAction">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_20"
+                    android:layout_height="@dimen/vs_20"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_live"
+                    android:tint="@color/selector_home_rail_icon" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_8"
+                    android:focusable="false"
+                    android:singleLine="true"
+                    android:text="直播"
+                    android:textColor="@color/selector_home_rail_text"
+                    android:textSize="@dimen/ts_20" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/top_layout_search"
+                style="@style/OscAction">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_20"
+                    android:layout_height="@dimen/vs_20"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_search"
+                    android:tint="@color/selector_home_rail_icon" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_8"
+                    android:focusable="false"
+                    android:singleLine="true"
+                    android:text="搜索"
+                    android:textColor="@color/selector_home_rail_text"
+                    android:textSize="@dimen/ts_20" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/top_layout_line"
+                style="@style/OscAction">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_20"
+                    android:layout_height="@dimen/vs_20"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_filter"
+                    android:tint="@color/selector_home_rail_icon" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_8"
+                    android:focusable="false"
+                    android:singleLine="true"
+                    android:text="线路"
+                    android:textColor="@color/selector_home_rail_text"
+                    android:textSize="@dimen/ts_20" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/top_layout_collect"
+                style="@style/OscAction">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_20"
+                    android:layout_height="@dimen/vs_20"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_collect"
+                    android:tint="@color/selector_home_rail_icon" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_8"
+                    android:focusable="false"
+                    android:singleLine="true"
+                    android:text="收藏"
+                    android:textColor="@color/selector_home_rail_text"
+                    android:textSize="@dimen/ts_20" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/top_layout_setting"
+                style="@style/OscAction">
+
+                <ImageView
+                    android:layout_width="@dimen/vs_20"
+                    android:layout_height="@dimen/vs_20"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_setting"
+                    android:tint="@color/selector_home_rail_icon" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="@dimen/vs_8"
+                    android:focusable="false"
+                    android:singleLine="true"
+                    android:text="设置"
+                    android:textColor="@color/selector_home_rail_text"
+                    android:textSize="@dimen/ts_20" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 
     <!-- 顶栏图标的功能名称：显示在左侧快捷操作组下方 -->

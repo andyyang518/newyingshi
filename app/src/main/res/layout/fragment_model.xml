@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 设置页：左侧分组导航（播放 / 首页与搜索 / 数据与缓存 / 关于），右侧只显示当前分组 -->
+<!-- 设置页：左侧分组导航（播放 / 首页与搜索 / 数据与缓存 / 增强 / 关于）+ 右侧三列卡片网格 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -34,6 +34,11 @@
                 android:id="@+id/navData"
                 style="@style/SettingNavItem"
                 android:text="数据与缓存" />
+
+            <TextView
+                android:id="@+id/navEnhance"
+                style="@style/SettingNavItem"
+                android:text="增强" />
 
             <TextView
                 android:id="@+id/navAbout"
@@ -75,56 +80,41 @@
                         android:layout_marginLeft="6mm"
                         android:text="播放器" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llPlay"
-                            style="@style/SettingRow"
+                            style="@style/SettingRowCell"
                             android:nextFocusUp="@id/llPlay">
-                            <TextView style="@style/SettingRowTitle" android:text="播放器" />
-                            <TextView android:id="@+id/tvPlay" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            <TextView style="@style/SettingRowTitleCell" android:text="播放器" />
+                            <TextView android:id="@+id/tvPlay" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llMediaCodec"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="解码方式" />
-                            <TextView android:id="@+id/tvMediaCodec" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="解码方式" />
+                            <TextView android:id="@+id/tvMediaCodec" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llRender"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="渲染方式" />
-                            <TextView android:id="@+id/tvRenderType" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="渲染方式" />
+                            <TextView android:id="@+id/tvRenderType" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout></LinearLayout>
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llScale"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="画面比例" />
-                            <TextView android:id="@+id/tvScaleType" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="画面比例" />
+                            <TextView android:id="@+id/tvScaleType" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llControlMode"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="操作偏好" />
-                            <TextView android:id="@+id/tvControlMode" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-                    </LinearLayout>
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="操作偏好" />
+                            <TextView android:id="@+id/tvControlMode" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+
 
                     <TextView
                         style="@style/SettingSectionTitle"
@@ -133,39 +123,31 @@
                         android:layout_marginLeft="6mm"
                         android:text="字幕与音轨" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llAudioLanguage"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="默认音轨" />
-                            <TextView android:id="@+id/tvAudioLanguage" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="默认音轨" />
+                            <TextView android:id="@+id/tvAudioLanguage" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llSubtitleLanguage"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="字幕语言" />
-                            <TextView android:id="@+id/tvSubtitleLanguage" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="字幕语言" />
+                            <TextView android:id="@+id/tvSubtitleLanguage" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llSubtitleOff"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="显示字幕" />
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="显示字幕" />
                             <Space style="@style/SettingRowSpacer" />
                             <com.github.tvbox.osc.ui.view.CapsuleSwitch
                                 android:id="@+id/switchSubtitle"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:importantForAccessibility="no" />
-                        </LinearLayout>
-                    </LinearLayout>
+                        </LinearLayout></LinearLayout>
+
 
                     <TextView
                         style="@style/SettingSectionTitle"
@@ -174,36 +156,28 @@
                         android:layout_marginLeft="6mm"
                         android:text="片头与片尾" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llPlayTimeStart"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="跳过片头" />
-                            <TextView android:id="@+id/tvPlayTimeStart" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="跳过片头" />
+                            <TextView android:id="@+id/tvPlayTimeStart" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llPlayTimeEnd"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="跳过片尾" />
-                            <TextView android:id="@+id/tvPlayTimeEnd" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="跳过片尾" />
+                            <TextView android:id="@+id/tvPlayTimeEnd" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llPlayTimeStep"
-                            style="@style/SettingRow"
+                            style="@style/SettingRowCell"
                             android:nextFocusDown="@id/llPlayTimeStep">
-                            <TextView style="@style/SettingRowTitle" android:text="调整步长" />
-                            <TextView android:id="@+id/tvPlayTimeStep" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-                    </LinearLayout>
+                            <TextView style="@style/SettingRowTitleCell" android:text="调整步长" />
+                            <TextView android:id="@+id/tvPlayTimeStep" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout></LinearLayout>
+
                 </LinearLayout>
 
                 <!-- 分组：首页与搜索 -->
@@ -220,56 +194,41 @@
                         android:layout_marginLeft="6mm"
                         android:text="首页" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llHomeApi"
-                            style="@style/SettingRow"
+                            style="@style/SettingRowCell"
                             android:nextFocusUp="@id/llHomeApi">
-                            <TextView style="@style/SettingRowTitle" android:text="首页数据源" />
-                            <TextView android:id="@+id/tvHomeApi" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            <TextView style="@style/SettingRowTitleCell" android:text="首页数据源" />
+                            <TextView android:id="@+id/tvHomeApi" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llHomeLayout"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="首页布局" />
-                            <TextView android:id="@+id/tvHomeLayout" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="首页布局" />
+                            <TextView android:id="@+id/tvHomeLayout" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llCardStyle"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="海报切换样式" />
-                            <TextView android:id="@+id/tvCardStyle" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="海报切换样式" />
+                            <TextView android:id="@+id/tvCardStyle" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout></LinearLayout>
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llHomeRec"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="首页推荐" />
-                            <TextView android:id="@+id/tvHomeRec" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="首页推荐" />
+                            <TextView android:id="@+id/tvHomeRec" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llHomeMode"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="首页模式" />
-                            <TextView android:id="@+id/tvHomeMode" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-                    </LinearLayout>
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="首页模式" />
+                            <TextView android:id="@+id/tvHomeMode" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+
 
                     <TextView
                         style="@style/SettingSectionTitle"
@@ -278,26 +237,22 @@
                         android:layout_marginLeft="6mm"
                         android:text="搜索" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llSearchView"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="搜索展示" />
-                            <TextView android:id="@+id/tvSearchView" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="搜索展示" />
+                            <TextView android:id="@+id/tvSearchView" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llSearchSite"
-                            style="@style/SettingRow"
+                            style="@style/SettingRowCell"
                             android:nextFocusDown="@id/llSearchSite">
-                            <TextView style="@style/SettingRowTitle" android:text="搜索源管理" />
-                            <TextView android:id="@+id/tvSearchSite" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-                    </LinearLayout>
+                            <TextView style="@style/SettingRowTitleCell" android:text="搜索源管理" />
+                            <TextView android:id="@+id/tvSearchSite" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+
                 </LinearLayout>
 
                 <!-- 分组：数据与缓存 -->
@@ -314,46 +269,35 @@
                         android:layout_marginLeft="6mm"
                         android:text="内容来源与网络" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llApi"
-                            style="@style/SettingRow"
+                            style="@style/SettingRowCell"
                             android:nextFocusUp="@id/llApi">
-                            <TextView style="@style/SettingRowTitle" android:text="配置接口" />
-                            <TextView android:id="@+id/tvApi" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            <TextView style="@style/SettingRowTitleCell" android:text="配置接口" />
+                            <TextView android:id="@+id/tvApi" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llCloudConfig"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="网盘扫码与配置" />
-                            <TextView android:id="@+id/tvCloudConfig" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="网盘扫码与配置" />
+                            <TextView android:id="@+id/tvCloudConfig" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llLiveSource"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="直播源管理" />
-                            <TextView android:id="@+id/tvLiveSource" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="直播源管理" />
+                            <TextView android:id="@+id/tvLiveSource" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout></LinearLayout>
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llDoh"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="安全 DNS (DoH)" />
-                            <TextView android:id="@+id/tvDoh" style="@style/SettingRowValue" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-                    </LinearLayout>
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="安全 DNS (DoH)" />
+                            <TextView android:id="@+id/tvDoh" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+
 
                     <TextView
                         style="@style/SettingSectionTitle"
@@ -362,30 +306,113 @@
                         android:layout_marginLeft="6mm"
                         android:text="缓存与备份" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llClearCache"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="清理应用缓存" />
-                            <TextView android:id="@+id/tvClearCache" style="@style/SettingRowValue" android:text="计算中..." />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="清理应用缓存" />
+                            <TextView android:id="@+id/tvClearCache" style="@style/SettingRowValueCell" android:text="计算中..." />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llBackup"
-                            style="@style/SettingRow"
+                            style="@style/SettingRowCell"
                             android:nextFocusDown="@id/llBackup">
-                            <TextView style="@style/SettingRowTitle" android:text="数据备份与还原" />
-                            <TextView android:id="@+id/tvBackupSummary" style="@style/SettingRowValue" android:text="本地备份" />
-                            <TextView style="@style/SettingRowArrow" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </LinearLayout>
+                            <TextView style="@style/SettingRowTitleCell" android:text="数据备份与还原" />
+                            <TextView android:id="@+id/tvBackupSummary" style="@style/SettingRowValueCell" android:text="本地备份" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+
+                
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
+                            android:id="@+id/llResetApp"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="重置 App" />
+                            <TextView android:id="@+id/tvResetApp" style="@style/SettingRowValueCell" />
+                            <TextView style="@style/SettingRowArrowCell" />
+                        </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+</LinearLayout>
 
                 <!-- 分组：关于 -->
+                
+                <!-- 分组：增强 -->
                 <LinearLayout
+                    android:id="@+id/groupEnhance"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/SettingSectionTitle"
+                        android:layout_marginBottom="8mm"
+                        android:layout_marginLeft="6mm"
+                        android:text="增强" />
+
+                    <LinearLayout style="@style/SettingRowLine"><LinearLayout
+                            android:id="@+id/llEnhanceFuzzy"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="模糊搜索" />
+                            <Space style="@style/SettingRowSpacer" />
+                            <com.github.tvbox.osc.ui.view.CapsuleSwitch
+                                android:id="@+id/switchEnhanceFuzzy"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout><LinearLayout
+                            android:id="@+id/llEnhanceAutoSource"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="自动换源" />
+                            <Space style="@style/SettingRowSpacer" />
+                            <com.github.tvbox.osc.ui.view.CapsuleSwitch
+                                android:id="@+id/switchEnhanceAutoSource"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout><LinearLayout
+                            android:id="@+id/llEnhanceHistoryMerge"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="历史合并" />
+                            <Space style="@style/SettingRowSpacer" />
+                            <com.github.tvbox.osc.ui.view.CapsuleSwitch
+                                android:id="@+id/switchEnhanceHistoryMerge"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout></LinearLayout>
+                    <LinearLayout style="@style/SettingRowLine"><LinearLayout
+                            android:id="@+id/llEnhanceFullscreen"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="剧集全屏" />
+                            <Space style="@style/SettingRowSpacer" />
+                            <com.github.tvbox.osc.ui.view.CapsuleSwitch
+                                android:id="@+id/switchEnhanceFullscreen"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout><LinearLayout
+                            android:id="@+id/llEnhanceAdBlock"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="去广告" />
+                            <Space style="@style/SettingRowSpacer" />
+                            <com.github.tvbox.osc.ui.view.CapsuleSwitch
+                                android:id="@+id/switchEnhanceAdBlock"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout><LinearLayout
+                            android:id="@+id/llEnhanceIncognito"
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="全局无痕" />
+                            <Space style="@style/SettingRowSpacer" />
+                            <com.github.tvbox.osc.ui.view.CapsuleSwitch
+                                android:id="@+id/switchEnhanceIncognito"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:importantForAccessibility="no" />
+                        </LinearLayout></LinearLayout>
+                </LinearLayout>
+
+<LinearLayout
                     android:id="@+id/groupAbout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -471,47 +498,39 @@
                         android:layout_marginLeft="6mm"
                         android:text="更新与辅助" />
 
-                    <LinearLayout style="@style/SettingGroup">
-                        <LinearLayout
+                    
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                             android:id="@+id/llAutoUpdate"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="启动时自动检查更新" />
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="启动时自动检查更新" />
                             <Space style="@style/SettingRowSpacer" />
                             <com.github.tvbox.osc.ui.view.CapsuleSwitch
                                 android:id="@+id/switchAutoUpdate"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:importantForAccessibility="no" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llRemoteKeySound"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="遥控器按键音" />
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="遥控器按键音" />
                             <Space style="@style/SettingRowSpacer" />
                             <com.github.tvbox.osc.ui.view.CapsuleSwitch
                                 android:id="@+id/switchRemoteKeySound"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:importantForAccessibility="no" />
-                        </LinearLayout>
-
-                        <View style="@style/SettingDivider" />
-
-                        <LinearLayout
+                        </LinearLayout><LinearLayout
                             android:id="@+id/llSeniorMode"
-                            style="@style/SettingRow">
-                            <TextView style="@style/SettingRowTitle" android:text="长辈模式" />
+                            style="@style/SettingRowCell">
+                            <TextView style="@style/SettingRowTitleCell" android:text="长辈模式" />
                             <Space style="@style/SettingRowSpacer" />
                             <com.github.tvbox.osc.ui.view.CapsuleSwitch
                                 android:id="@+id/switchSeniorMode"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:importantForAccessibility="no" />
-                        </LinearLayout>
-                    </LinearLayout>
+                        </LinearLayout></LinearLayout>
+
 
                     <TextView
                         android:layout_width="match_parent"
@@ -539,16 +558,16 @@
                             android:layout_marginLeft="6mm"
                             android:text="开发者" />
 
-                        <LinearLayout style="@style/SettingGroup">
-                            <LinearLayout
+                        
+<LinearLayout style="@style/SettingRowLine"><LinearLayout
                                 android:id="@+id/llDebug"
-                                style="@style/SettingRow"
+                                style="@style/SettingRowCell"
                                 android:nextFocusDown="@id/llDebug">
-                                <TextView style="@style/SettingRowTitle" android:text="调试模式" />
-                                <TextView android:id="@+id/tvDebugOpen" style="@style/SettingRowValue" />
-                                <TextView style="@style/SettingRowArrow" />
-                            </LinearLayout>
-                        </LinearLayout>
+                                <TextView style="@style/SettingRowTitleCell" android:text="调试模式" />
+                                <TextView android:id="@+id/tvDebugOpen" style="@style/SettingRowValueCell" />
+                                <TextView style="@style/SettingRowArrowCell" />
+                            </LinearLayout><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /><Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" /></LinearLayout>
+
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

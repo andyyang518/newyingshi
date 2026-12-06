@@ -32,9 +32,11 @@ import com.github.tvbox.osc.server.ControlManager;
 import com.github.tvbox.osc.ui.adapter.HomePageAdapter;
 import com.github.tvbox.osc.ui.adapter.SortAdapter;
 import com.github.tvbox.osc.ui.adapter.SortTopAdapter;
+import com.github.tvbox.osc.ui.adapter.SelectDialogAdapter;
 import com.github.tvbox.osc.ui.activity.LivePlayActivity;
 import com.github.tvbox.osc.ui.fragment.FirstFragment;
 import com.github.tvbox.osc.ui.fragment.GridFragment;
+import com.github.tvbox.osc.ui.dialog.SelectDialog;
 import com.github.tvbox.osc.ui.tv.widget.DefaultTransformer;
 import com.github.tvbox.osc.ui.tv.widget.MarqueeTextView;
 import com.github.tvbox.osc.ui.tv.widget.NoScrollViewPager;
@@ -268,6 +270,10 @@ public class HomeActivity extends BaseActivity implements View.OnClickListener {
         if (topLive != null) topLive.setOnClickListener(this);
         View topSetting = findViewById(R.id.top_layout_setting);
         if (topSetting != null) topSetting.setOnClickListener(this);
+        View topLine = findViewById(R.id.top_layout_line);
+        if (topLine != null) topLine.setOnClickListener(this);
+        View topCollect = findViewById(R.id.top_layout_collect);
+        if (topCollect != null) topCollect.setOnClickListener(this);
         bindTopActionLabels();
 
         this.mMovieSortRV = findViewById(R.id.sortRV);
@@ -506,8 +512,8 @@ public class HomeActivity extends BaseActivity implements View.OnClickListener {
                     topNavPanel.setTranslationY(0f);
                 }
                 if (homeContent != null) {
-                    // 为顶部悬浮胶囊留出 54mm 呼吸空间，避免遮盖内容区顶部
-                    homeContent.setPadding(0, getResources().getDimensionPixelSize(R.dimen.vs_54), 0, 0);
+                    // 为影视仓式双行顶栏留出高度，避免遮盖内容区顶部
+                    homeContent.setPadding(0, AutoSizeUtils.dp2px(this, 110), 0, 0);
                 }
                 isDrawerOpen = false;
                 break;
@@ -555,8 +561,12 @@ public class HomeActivity extends BaseActivity implements View.OnClickListener {
     private void updateContentInsets(int currentIndex) {
         View content = findViewById(R.id.homeContent);
         if (content == null) return;
-        boolean hasTopBar = mCurrentLayoutStyle == HawkConfig.HOME_LAYOUT_APPLE_TV;
-        content.setPadding(0, hasTopBar ? getResources().getDimensionPixelSize(R.dimen.vs_54) : 0, 0, 0);
+        int topInset = 0;
+        if (mCurrentLayoutStyle == HawkConfig.HOME_LAYOUT_APPLE_TV) {
+            // 顶栏为影视仓式两行（分类行 + 功能胶囊行），预留 110dp 避免遮挡内容区
+            topInset = AutoSizeUtils.dp2px(this, 110);
+        }
+        content.setPadding(0, topInset, 0, 0);
     }
 
     public void openDrawer() {
@@ -1635,6 +1645,43 @@ public class HomeActivity extends BaseActivity implements View.OnClickListener {
         }
     }
 
+    /** 顶栏「线路」：列出全部可用站点，选中后立即切换首页数据源并刷新 */
+    private void showSourceSwitchDialog() {
+        List<SiteBean> sites = new ArrayList<>(ApiConfig.getInstance().getSiteBeanList());
+        if (sites.isEmpty()) {
+            Toast.makeText(mContext, "配置尚未加载完成，请稍后再试", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        SiteBean current = ApiConfig.getInstance().getHomeBean();
+        int index = -1;
+        if (current != null) {
+            for (int i = 0; i < sites.size(); i++) {
+                if (String.valueOf(sites.get(i).getKey()).equals(String.valueOf(current.getKey()))) {
+                    index = i;
+                    break;
+                }
+            }
+        }
+        SelectDialog.pick(this, "线路切换",
+                "选择首页数据源线路，选中后立即生效并刷新首页",
+                sites,
+                index,
+                new SelectDialogAdapter.SelectDialogInterface<SiteBean>() {
+                    @Override
+                    public void click(SiteBean value, int pos) {
+                        if (value == null) return;
+                        ApiConfig.getInstance().setUserHomeBean(value);
+                        EventBus.getDefault().post(new RefreshEvent(RefreshEvent.TYPE_HOME_SETTINGS_CHANGED));
+                        Toast.makeText(mContext, "已切换到「" + value.getName() + "」", Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public String getDisplay(SiteBean val) {
+                        return val == null ? "" : val.getName();
+                    }
+                });
+    }
+
     @Override
     public void onClick(View view) {
         Intent intent;
@@ -1655,8 +1702,12 @@ public class HomeActivity extends BaseActivity implements View.OnClickListener {
                 startActivity(intent);
                 break;
             case R.id.layout_collect:
+            case R.id.top_layout_collect:
                 intent = new Intent(mContext, CollectActivity.class);
                 startActivity(intent);
+                break;
+            case R.id.top_layout_line:
+                showSourceSwitchDialog();
                 break;
             case R.id.layout_setting:
             case R.id.top_layout_setting:
