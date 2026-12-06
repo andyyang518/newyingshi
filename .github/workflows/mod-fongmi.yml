@@ -48,7 +48,8 @@ jobs:
 
       - name: Repack and sign
         run: |
-          python3 mod/repack.py 2>&1 | tail -60
+          set -o pipefail
+          python3 mod/repack.py 2>&1 | tail -80
 
       - name: Upload APK
         if: always()
