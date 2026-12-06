@@ -63,11 +63,15 @@ def patch_icon():
     n = 0
     for src in glob.glob("mod/icon/ic_launcher_*.png"):
         dens = os.path.basename(src).rsplit("_", 1)[-1].split(".")[0]
-        for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher.webp", "ic_launcher_round.webp"):
-            dst = os.path.join(ROOT, "res", "mipmap-" + dens, name)
-            if os.path.isdir(os.path.dirname(dst)):
-                shutil.copyfile(src, dst)
-                n += 1
+        folder = os.path.join(ROOT, "res", "mipmap-" + dens)
+        if not os.path.isdir(folder):
+            continue
+        for pattern in ("ic_launcher.*", "ic_launcher_round.*"):
+            for old in glob.glob(os.path.join(folder, pattern)):
+                os.remove(old)
+        for name in ("ic_launcher.png", "ic_launcher_round.png"):
+            shutil.copyfile(src, os.path.join(folder, name))
+            n += 1
     log("icon ok", n)
 
 
