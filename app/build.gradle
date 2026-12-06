@@ -2,22 +2,22 @@ plugins {
     id 'com.android.application'
 }
 
+def signingProps = new Properties()
+def signingFile = rootProject.file('signing/release.properties')
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+
 android {
     namespace 'com.fongmi.android.tv'
 
-    compileSdk {
-        version = release(36) {
-            it.minorApiLevel = 1
-        }
-    }
+    compileSdk 36
 
     defaultConfig {
-        applicationId "io.kknifer7.android.tv"
+        applicationId "com.studio.osc"
         minSdk 24
         //noinspection ExpiredTargetSdkVersion
         targetSdk 28
-        versionCode 3
-        versionName "1.1.0 (Based on FongMi TV 4.9.9)"
+        versionCode 1060
+        versionName "2.0.0"
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments = ["room.schemaLocation": "$projectDir/schemas".toString(), "eventBusIndex": "com.fongmi.android.tv.event.EventIndex"]
@@ -49,8 +49,20 @@ android {
         viewBinding true
     }
 
+    signingConfigs {
+        release {
+            if (signingFile.exists()) {
+                storeFile rootProject.file(signingProps.getProperty('storeFile', 'signing/release.p12'))
+                storePassword signingProps.getProperty('storePassword', 'android')
+                keyAlias signingProps.getProperty('keyAlias', 'android')
+                keyPassword signingProps.getProperty('keyPassword', 'android')
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
