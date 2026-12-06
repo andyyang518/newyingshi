@@ -9,9 +9,23 @@ def releaseSigningFile = rootProject.file('release-signing.properties')
 if (releaseSigningFile.exists()) releaseSigningFile.withInputStream { releaseSigning.load(it) }
 
 
-println "=== DIAG: plugins=" + project.plugins.collect { it.class.name } + " gradle=" + gradle.gradleVersion + " java=" + System.getProperty("java.version")
-
-android {
+def extNames__ = project.extensions.names
+println "=== DIAG2 extNames=" + extNames__
+def androidExt__ = project.extensions.findByName('android')
+println "=== DIAG2 androidExt=" + (androidExt__ == null ? "NULL" : androidExt__.getClass().getName())
+println "=== DIAG2 hasProp=" + project.hasProperty('android')
+try {
+    def agpCls = Class.forName('com.android.build.gradle.internal.plugins.AppPlugin')
+    println "=== DIAG2 agpSrc=" + agpCls.protectionDomain?.codeSource?.location
+    println "=== DIAG2 agpLoader=" + agpCls.classLoader
+    println "=== DIAG2 scriptLoader=" + this.getClass().classLoader
+} catch (Throwable t) {
+    println "=== DIAG2 agpClass FAIL " + t
+}
+if (androidExt__ == null) {
+    throw new GradleException("DIAG2 android extension missing, extNames=" + extNames__)
+}
+androidExt__.with {
     compileSdkVersion 30
     buildToolsVersion "30.0.3"
     // uiSupport.aar 的 HttpClientManager 依赖已被 Android 移除的 org.apache.http，
@@ -69,7 +83,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile rootProject.file('ci-signing.p12')
+            storeFile (rootProject.file('ci-signing.p12').exists() ? rootProject.file('ci-signing.p12') : project.file('ci-signing.p12'))
             storePassword 'android'
             keyAlias 'androiddebugkey'
             keyPassword 'android'
@@ -120,6 +134,7 @@ android {
     }
 }
 
+}
 repositories {
     flatDir {
         dirs 'libs'
