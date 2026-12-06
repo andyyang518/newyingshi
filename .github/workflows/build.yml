@@ -18,6 +18,17 @@ jobs:
           distribution: temurin
           java-version: '11'
 
+      - name: Set up Python 3.8 for Chaquopy
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+
+      - name: Prepare local.properties
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          echo "chaquopy.buildPython=$(python3 -c 'import sys; print(sys.executable)')" >> local.properties
+          cat local.properties
+
       - name: Prepare fixed CI signing keystore
         run: |
           openssl pkcs12 -export \
