@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -34,6 +34,23 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
           "$SDKM" "platform-tools" "platforms;android-36" "build-tools;36.0.0" || \
           "$SDKM" "platform-tools" "platforms;android-36"
+
+      - name: Set up Python 3.10 for Chaquopy
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Configure Chaquopy build Python
+        run: |
+          PY=$(python -c "import sys; print(sys.executable)")
+          echo "resolved interpreter: $PY"
+          "$PY" --version
+          sudo ln -sf "$PY" /usr/local/bin/python3.10
+          python3.10 --version
+          grep -v '^chaquopy.buildPython' gradle.properties > gradle.properties.tmp || true
+          printf 'chaquopy.buildPython=%s\n' "$PY" >> gradle.properties.tmp
+          mv gradle.properties.tmp gradle.properties
+          tail -3 gradle.properties
 
       - name: Prepare signing material
         run: |
