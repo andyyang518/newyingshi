@@ -381,6 +381,7 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
             final int gridSpan = span;
             // 列宽必须按列表真实像素宽度换算：AutoSize 会把 DisplayMetrics.widthPixels 改成设计宽度，
             // 直接用它会算小一半，导致卡片缩在右半边。
+            mHotGridView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> applyGridCellSize(gridSpan));
             mHotGridView.post(() -> applyGridCellSize(gridSpan));
         } else {
             mHotGridView.setLayoutManager(
@@ -614,10 +615,13 @@ new V7LinearLayoutManager(this.mContext,
     private void applyGridCellSize(int span) {
         if (mHotGridView == null || span <= 0) return;
         int w = mHotGridView.getWidth() - mHotGridView.getPaddingLeft() - mHotGridView.getPaddingRight();
+        android.util.Log.d("GRIDHOME", "applyGridCellSize span=" + span + " listW=" + w
+                + " lm=" + mHotGridView.getLayoutManager());
         if (w <= 0) return;
         int cellW = Math.max(1, w / span);
         int posterW = Math.max(1, cellW - Math.round(3 * getResources().getDisplayMetrics().density));
         int posterH = Math.round(posterW * 1.45f);
+        android.util.Log.d("GRIDHOME", "-> cellW=" + cellW + " posterW=" + posterW + " posterH=" + posterH);
         if (HomeHotVodAdapter.gridCellWidth == posterW && HomeHotVodAdapter.gridCellHeight == posterH) {
             return;
         }
@@ -913,6 +917,10 @@ new V7LinearLayoutManager(this.mContext,
         mAdapter.setLooping(!mGridHome);
         mAdapter.setNewData(source);
         mHotGridView.setLoopingBounds(mAdapter.loopStartPosition(), source.size());
+        if (mGridHome) {
+            final int span = Hawk.get(HawkConfig.HOME_GRID_SPAN, HawkConfig.HOME_GRID_SPAN_DEFAULT);
+            mHotGridView.post(() -> applyGridCellSize(span));
+        }
     }
 
     private boolean isSidebarFocused() {
