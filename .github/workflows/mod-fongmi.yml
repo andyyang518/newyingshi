@@ -97,16 +97,36 @@ jobs:
               print(flav, 'manifest cleaned')
           PY
 
-      - name: Build
+      - name: Build with resource auto-fix
         run: |
-          set -e
+          set -u
+          mkdir -p out
           for flav in mobile leanback; do
-            echo "=== building $flav ==="
-            java -jar apktool.jar b dec/$flav -o out/$flav-unsigned.apk
+            ok=0
+            for i in $(seq 1 10); do
+              echo "=== $flav 构建尝试 $i ==="
+              if java -jar apktool.jar b dec/$flav -o out/$flav-unsigned.apk > /tmp/b_$flav.log 2>&1; then ok=1; break; fi
+              matches=$(grep -oE "attribute [a-zA-Z0-9_]+ \(aka" /tmp/b_$flav.log | awk '{print $2}' | sort -u || true)
+              echo "缺失属性: ${matches:-无}"
+              if [ -z "$matches" ]; then tail -25 /tmp/b_$flav.log; break; fi
+              for a in $matches; do
+                python3 - "$flav" "$a" <<'PY'
+          import sys, io, os
+          flav, attr = sys.argv[1], sys.argv[2]
+          p = 'dec/%s/res/values/attrs.xml' % flav
+          s = io.open(p, encoding='utf-8').read() if os.path.exists(p) else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+          if 'name="%s"' % attr not in s:
+              s = s.replace('</resources>', '    <attr name="%s" />\n</resources>' % attr)
+              io.open(p, 'w', encoding='utf-8').write(s)
+              print('  注入属性', attr)
+          PY
+              done
+            done
+            if [ "$ok" != "1" ]; then echo "构建失败: $flav"; exit 1; fi
             zipalign -f -p 4 out/$flav-unsigned.apk out/$flav-aligned.apk
             apksigner sign --ks signing/mods.p12 --ks-pass pass:android --key-pass pass:android \
-              --ks-key-alias android --out out/Z影视-2.1.0-$flav.apk out/$flav-aligned.apk
-            apksigner verify --print-certs out/Z影视-2.1.0-$flav.apk | head -5
+              --ks-key-alias android --out "out/Z影视-2.1.0-$flav.apk" out/$flav-aligned.apk
+            apksigner verify --print-certs "out/Z影视-2.1.0-$flav.apk" | head -4
           done
           ls -lh out/
 
