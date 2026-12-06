@@ -36,104 +36,112 @@ jobs:
             -out signing/mods.p12 -passout pass:android -name android
           ls -l signing/mods.p12
 
-      - name: Download base APKs
+      - name: Download base APK
         run: |
           mkdir -p base
           curl -sL -o base/mobile.apk "https://github.com/FongMi/Release/releases/download/5.9.3/mobile-arm64_v8a.apk"
-          curl -sL -o base/leanback.apk "https://github.com/FongMi/Release/releases/download/5.9.3/leanback-arm64_v8a.apk"
           ls -lh base/
 
       - name: Decode
         run: |
           java -jar apktool.jar d -f -o dec/mobile base/mobile.apk > /dev/null
-          java -jar apktool.jar d -f -o dec/leanback base/leanback.apk > /dev/null
-          echo "--- mobile 顶层 ---"; ls dec/mobile
-          echo "--- 关键布局 ---"; ls dec/mobile/res/layout | head -60
-
-      - name: Inspect layouts
-        run: |
-          for f in activity_home.xml activity_main.xml fragment_home.xml; do
-            for fl in mobile leanback; do
-              if [ -f "dec/$fl/res/layout/$f" ]; then
-                echo "===== $fl / $f ====="
-                cat "dec/$fl/res/layout/$f"
-              fi
-            done
-          done
-          echo "===== adapter_func ====="
-          cat dec/mobile/res/layout/adapter_func.xml 2>/dev/null || true
-          echo "===== 图标资源 ====="
-          ls dec/mobile/res/mipmap-xxxhdpi 2>/dev/null | head -20
+          echo "--- 顶层 ---"; ls dec/mobile
+          echo "--- mipmap 目录 ---"; ls -d dec/mobile/res/mipmap-* | head -20
 
       - name: Patch resources
         run: |
           python3 - <<'PY'
-          import os, re, io
-          BLACKLIST = ['android:pageSizeCompat', 'android:windowOptOutEdgeToEdgeEnforcement',
-                       'android:windowLayoutInDisplayCutoutMode', 'tools:targetApi']
-          for flav in ('mobile', 'leanback'):
-              root = f'dec/{flav}'
-              yml = os.path.join(root, 'apktool.yml')
-              s = io.open(yml, encoding='utf-8').read()
-              s = re.sub(r'versionCode: .*', 'versionCode: 2000', s, count=1)
-              s = re.sub(r'versionName: .*', "versionName: '2.1.0'", s, count=1)
-              s = s.replace('renameManifestPackage: null', 'renameManifestPackage: com.studio.osc')
-              if 'renameManifestPackage' not in s:
-                  s = s.replace('versionInfo:', 'renameManifestPackage: com.studio.osc\nversionInfo:')
-              io.open(yml, 'w', encoding='utf-8').write(s)
-              print(flav, 'yml ok')
-              sp = os.path.join(root, 'res/values/strings.xml')
-              t = io.open(sp, encoding='utf-8').read()
-              t2 = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>Z影视\g<2>', t)
-              if t2 == t:
-                  t2 = t.replace('</resources>', '    <string name="app_name">Z影视</string>\n</resources>')
-              io.open(sp, 'w', encoding='utf-8').write(t2)
-              print(flav, 'app_name patched')
-              mf = os.path.join(root, 'AndroidManifest.xml')
-              m = io.open(mf, encoding='utf-8').read()
-              for bad in BLACKLIST:
-                  m = re.sub(r' ' + re.escape(bad) + r'="[^"]*"', '', m)
-              io.open(mf, 'w', encoding='utf-8').write(m)
-              print(flav, 'manifest cleaned')
-          PY
+import os, re, io, glob, shutil
+
+BLACKLIST = ['android:pageSizeCompat', 'android:windowOptOutEdgeToEdgeEnforcement',
+             'android:windowLayoutInDisplayCutoutMode']
+
+root = 'dec/mobile'
+yml = os.path.join(root, 'apktool.yml')
+s = io.open(yml, encoding='utf-8').read()
+s = re.sub(r'versionCode: .*', 'versionCode: 2010', s, count=1)
+s = re.sub(r'versionName: .*', "versionName: '2.1.0'", s, count=1)
+s = s.replace('renameManifestPackage: null', 'renameManifestPackage: com.studio.osc')
+if 'renameManifestPackage' not in s:
+    s = s.replace('versionInfo:', 'renameManifestPackage: com.studio.osc\nversionInfo:')
+io.open(yml, 'w', encoding='utf-8').write(s)
+print('yml ok')
+
+sp = os.path.join(root, 'res/values/strings.xml')
+t = io.open(sp, encoding='utf-8').read()
+t2 = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>Z影视\g<2>', t)
+if t2 == t:
+    t2 = t.replace('</resources>', '    <string name="app_name">Z影视</string>\n</resources>')
+io.open(sp, 'w', encoding='utf-8').write(t2)
+print('app_name patched')
+
+mf = os.path.join(root, 'AndroidManifest.xml')
+m = io.open(mf, encoding='utf-8').read()
+for bad in BLACKLIST:
+    m = re.sub(r' ' + re.escape(bad) + r'="[^"]*"', '', m)
+for attr in ('android:authorities', 'android:permission', 'android:readPermission',
+             'android:writePermission', 'android:targetPackage'):
+    m = re.sub(r'(' + re.escape(attr) + r'=")com\.fongmi\.android\.tv\.', r'\g<1>com.studio.osc.', m)
+io.open(mf, 'w', encoding='utf-8').write(m)
+print('manifest patched, 残留旧包名:', m.count('com.fongmi.android.tv'))
+
+for d in glob.glob(os.path.join(root, 'res/mipmap-anydpi*')):
+    shutil.rmtree(d, ignore_errors=True)
+n = 0
+for src in glob.glob('mod/icon/ic_launcher_*.png'):
+    dens = os.path.basename(src).rsplit('_', 1)[-1].split('.')[0]
+    for name in ('ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher.webp', 'ic_launcher_round.webp'):
+        dst = os.path.join(root, 'res', 'mipmap-' + dens, name)
+        if os.path.isdir(os.path.dirname(dst)):
+            shutil.copyfile(src, dst)
+            n += 1
+print('图标替换', n, '个')
+PY
+
+      - name: Neutralize self updater
+        run: |
+          cnt=0
+          for f in $(grep -rl "FongMi/Release" dec/mobile/smali* 2>/dev/null); do
+            sed -i 's|FongMi/Release|ZingMod/Release|g' "$f"
+            cnt=$((cnt+1))
+          done
+          echo "更新器字符串改写文件数: $cnt"
 
       - name: Build with resource auto-fix
         run: |
           set -u
           mkdir -p out
-          for flav in mobile leanback; do
-            ok=0
-            for i in $(seq 1 10); do
-              echo "=== $flav 构建尝试 $i ==="
-              if java -jar apktool.jar b dec/$flav -o out/$flav-unsigned.apk > /tmp/b_$flav.log 2>&1; then ok=1; break; fi
-              matches=$(grep -oE "attribute [a-zA-Z0-9_]+ \(aka" /tmp/b_$flav.log | awk '{print $2}' | sort -u || true)
-              echo "缺失属性: ${matches:-无}"
-              if [ -z "$matches" ]; then tail -25 /tmp/b_$flav.log; break; fi
-              for a in $matches; do
-                python3 - "$flav" "$a" <<'PY'
-          import sys, io, os
-          flav, attr = sys.argv[1], sys.argv[2]
-          p = 'dec/%s/res/values/attrs.xml' % flav
-          s = io.open(p, encoding='utf-8').read() if os.path.exists(p) else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
-          if 'name="%s"' % attr not in s:
-              s = s.replace('</resources>', '    <attr name="%s" />\n</resources>' % attr)
-              io.open(p, 'w', encoding='utf-8').write(s)
-              print('  注入属性', attr)
-          PY
-              done
+          ok=0
+          for i in $(seq 1 10); do
+            echo "=== 构建尝试 $i ==="
+            if java -jar apktool.jar b dec/mobile -o out/mobile-unsigned.apk > /tmp/b.log 2>&1; then ok=1; break; fi
+            matches=$(grep -oE "attribute [a-zA-Z0-9_]+ \(aka" /tmp/b.log | awk '{print $2}' | sort -u || true)
+            echo "缺失属性: ${matches:-无}"
+            if [ -z "$matches" ]; then tail -30 /tmp/b.log; break; fi
+            for a in $matches; do
+              python3 - "$a" <<'PY'
+import sys, io, os
+attr = sys.argv[1]
+p = 'dec/mobile/res/values/attrs.xml'
+s = io.open(p, encoding='utf-8').read() if os.path.exists(p) else '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n</resources>\n'
+if 'name="%s"' % attr not in s:
+    s = s.replace('</resources>', '    <attr name="%s" />\n</resources>' % attr)
+    io.open(p, 'w', encoding='utf-8').write(s)
+    print('  注入属性', attr)
+PY
             done
-            if [ "$ok" != "1" ]; then echo "构建失败: $flav"; exit 1; fi
-            zipalign -f -p 4 out/$flav-unsigned.apk out/$flav-aligned.apk
-            apksigner sign --ks signing/mods.p12 --ks-pass pass:android --key-pass pass:android \
-              --ks-key-alias android --out "out/Z影视-2.1.0-$flav.apk" out/$flav-aligned.apk
-            apksigner verify --print-certs "out/Z影视-2.1.0-$flav.apk" | head -4
           done
+          if [ "$ok" != "1" ]; then echo "构建失败"; exit 1; fi
+          zipalign -f -p 4 out/mobile-unsigned.apk out/mobile-aligned.apk
+          apksigner sign --ks signing/mods.p12 --ks-pass pass:android --key-pass pass:android \
+            --ks-key-alias android --out "out/Z影视-2.1.0-mobile.apk" out/mobile-aligned.apk
+          apksigner verify --print-certs "out/Z影视-2.1.0-mobile.apk" | head -4
           ls -lh out/
 
       - name: Upload APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mod-apk
-          path: out/*.apk
+          name: mod-apk-mobile
+          path: out/Z影视-2.1.0-mobile.apk
           if-no-files-found: warn
