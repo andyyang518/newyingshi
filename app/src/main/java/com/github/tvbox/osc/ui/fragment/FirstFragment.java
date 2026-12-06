@@ -328,6 +328,16 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
     protected void init() {
         mGridHome = Hawk.get(HawkConfig.HOME_LAYOUT_STYLE, HawkConfig.HOME_LAYOUT_DEFAULT)
                 == HawkConfig.HOME_LAYOUT_APPLE_TV;
+        if (mGridHome) {
+            // 网格首页从顶部铺满：取消把内容推到底部的弹性占位，海报墙紧贴分区标题
+            View topSpacer = findViewById(R.id.homeTopSpacer);
+            if (topSpacer != null) {
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) topSpacer.getLayoutParams();
+                lp.weight = 0f;
+                lp.height = Math.round(4 * getResources().getDisplayMetrics().density);
+                topSpacer.setLayoutParams(lp);
+            }
+        }
         mViewActive = true;
         mExecutorService =  Executors.newSingleThreadExecutor();
         mSourceViewModel = new ViewModelProvider(this).get(SourceViewModel.class);
@@ -369,7 +379,9 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
             if (span > 7) span = 7;
             float density = getResources().getDisplayMetrics().density;
             int screenW = getResources().getDisplayMetrics().widthPixels;
-            int cellW = Math.max(1, screenW / span);
+            // 扣掉内容区左右内边距，保证整行不溢出
+            int sidePad = getResources().getDimensionPixelSize(R.dimen.vs_50) * 2;
+            int cellW = Math.max(1, (screenW - sidePad) / span);
             HomeHotVodAdapter.gridCellWidth = Math.max(1, cellW - Math.round(3 * density));
             HomeHotVodAdapter.gridCellHeight = Math.round(HomeHotVodAdapter.gridCellWidth * 1.42f);
             mHotGridView.setLayoutManager(new GridLayoutManager(this.mContext, span));

@@ -21,6 +21,7 @@
         android:paddingBottom="@dimen/vs_24">
 
         <Space
+            android:id="@+id/homeTopSpacer"
             android:layout_width="1dp"
             android:layout_height="0dp"
             android:layout_weight="1" />

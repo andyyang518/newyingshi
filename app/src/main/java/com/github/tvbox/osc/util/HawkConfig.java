@@ -77,7 +77,7 @@ public class HawkConfig {
     /** 影视仓布局一次性迁移标记：升级后默认切到影视仓经典布局，之后保留用户选择 */
     public static final String HOME_LAYOUT_OSC_APPLIED = "home_layout_apple_tv_applied";
     public static final String HOME_GRID_SPAN = "home_grid_span";
-    public static final int HOME_GRID_SPAN_DEFAULT = 5;
+    public static final int HOME_GRID_SPAN_DEFAULT = 6;
     /** 首页推荐默认值一次性迁移标记：升级后默认切到豆瓣热播，之后用户手动选择不再覆盖 */
     public static final String HOME_REC_DEFAULT_APPLIED = "home_rec_default_douban_v1";
     public static final String HOME_REC = "home_rec"; // 0 豆瓣热播 1 数据源推荐 2 历史
