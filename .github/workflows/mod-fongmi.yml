@@ -1,0 +1,109 @@
+name: mod-fongmi
+
+on:
+  push:
+    branches: [mod-base]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq apksigner zipalign > /dev/null
+          curl -sL -o apktool.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+          ls -lh apktool.jar
+          java -jar apktool.jar --version
+
+      - name: Prepare signing keystore
+        run: |
+          openssl pkcs12 -export -inkey signing/ci-key.pem -in signing/ci-cert.pem \
+            -out signing/mods.p12 -passout pass:android -name android
+          ls -l signing/mods.p12
+
+      - name: Download base APKs
+        run: |
+          mkdir -p base
+          curl -sL -o base/mobile.apk "https://github.com/FongMi/Release/releases/download/5.9.3/mobile-arm64_v8a.apk"
+          curl -sL -o base/leanback.apk "https://github.com/FongMi/Release/releases/download/5.9.3/leanback-arm64_v8a.apk"
+          ls -lh base/
+
+      - name: Decode
+        run: |
+          java -jar apktool.jar d -f -o dec/mobile base/mobile.apk > /dev/null
+          java -jar apktool.jar d -f -o dec/leanback base/leanback.apk > /dev/null
+          echo "--- mobile 顶层 ---"; ls dec/mobile
+          echo "--- 关键布局 ---"; ls dec/mobile/res/layout | head -60
+
+      - name: Inspect layouts
+        run: |
+          for f in activity_home.xml activity_main.xml fragment_home.xml; do
+            for fl in mobile leanback; do
+              if [ -f "dec/$fl/res/layout/$f" ]; then
+                echo "===== $fl / $f ====="
+                cat "dec/$fl/res/layout/$f"
+              fi
+            done
+          done
+          echo "===== adapter_func ====="
+          cat dec/mobile/res/layout/adapter_func.xml 2>/dev/null || true
+          echo "===== 图标资源 ====="
+          ls dec/mobile/res/mipmap-xxxhdpi 2>/dev/null | head -20
+
+      - name: Patch resources
+        run: |
+          python3 - <<'PY'
+          import os, re, io
+          for flav in ('mobile', 'leanback'):
+              root = f'dec/{flav}'
+              yml = os.path.join(root, 'apktool.yml')
+              s = io.open(yml, encoding='utf-8').read()
+              s = re.sub(r'versionCode: .*', 'versionCode: 2000', s, count=1)
+              s = re.sub(r'versionName: .*', "versionName: '2.1.0'", s, count=1)
+              s = s.replace('renameManifestPackage: null', 'renameManifestPackage: com.studio.osc')
+              if 'renameManifestPackage' not in s:
+                  s = s.replace('versionInfo:', 'renameManifestPackage: com.studio.osc\nversionInfo:')
+              io.open(yml, 'w', encoding='utf-8').write(s)
+              print(flav, 'yml ok')
+              sp = os.path.join(root, 'res/values/strings.xml')
+              t = io.open(sp, encoding='utf-8').read()
+              t2 = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>Z影视\g<2>', t)
+              io.open(sp, 'w', encoding='utf-8').write(t2)
+              print(flav, 'app_name patched:', t2 != t)
+          PY
+
+      - name: Build
+        run: |
+          set -e
+          for flav in mobile leanback; do
+            echo "=== building $flav ==="
+            java -jar apktool.jar b dec/$flav -o out/$flav-unsigned.apk
+            zipalign -f -p 4 out/$flav-unsigned.apk out/$flav-aligned.apk
+            apksigner sign --ks signing/mods.p12 --ks-pass pass:android --key-pass pass:android \
+              --ks-key-alias android --out out/Z影视-2.1.0-$flav.apk out/$flav-aligned.apk
+            apksigner verify --print-certs out/Z影视-2.1.0-$flav.apk | head -5
+          done
+          ls -lh out/
+
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod-apk
+          path: out/*.apk
+          if-no-files-found: warn
