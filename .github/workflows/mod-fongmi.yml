@@ -69,6 +69,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re, io
+          BLACKLIST = ['android:pageSizeCompat', 'android:windowOptOutEdgeToEdgeEnforcement',
+                       'android:windowLayoutInDisplayCutoutMode', 'tools:targetApi']
           for flav in ('mobile', 'leanback'):
               root = f'dec/{flav}'
               yml = os.path.join(root, 'apktool.yml')
@@ -83,8 +85,16 @@ jobs:
               sp = os.path.join(root, 'res/values/strings.xml')
               t = io.open(sp, encoding='utf-8').read()
               t2 = re.sub(r'(<string name="app_name">)[^<]*(</string>)', r'\g<1>Z影视\g<2>', t)
+              if t2 == t:
+                  t2 = t.replace('</resources>', '    <string name="app_name">Z影视</string>\n</resources>')
               io.open(sp, 'w', encoding='utf-8').write(t2)
-              print(flav, 'app_name patched:', t2 != t)
+              print(flav, 'app_name patched')
+              mf = os.path.join(root, 'AndroidManifest.xml')
+              m = io.open(mf, encoding='utf-8').read()
+              for bad in BLACKLIST:
+                  m = re.sub(r' ' + re.escape(bad) + r'="[^"]*"', '', m)
+              io.open(mf, 'w', encoding='utf-8').write(m)
+              print(flav, 'manifest cleaned')
           PY
 
       - name: Build
