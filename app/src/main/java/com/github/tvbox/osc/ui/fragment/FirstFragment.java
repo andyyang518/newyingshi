@@ -377,14 +377,11 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
             int span = Hawk.get(HawkConfig.HOME_GRID_SPAN, HawkConfig.HOME_GRID_SPAN_DEFAULT);
             if (span < 3) span = 3;
             if (span > 7) span = 7;
-            float density = getResources().getDisplayMetrics().density;
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            // 扣掉内容区左右内边距，保证整行不溢出
-            int sidePad = getResources().getDimensionPixelSize(R.dimen.vs_50) * 2;
-            int cellW = Math.max(1, (screenW - sidePad) / span);
-            HomeHotVodAdapter.gridCellWidth = Math.max(1, cellW - Math.round(3 * density));
-            HomeHotVodAdapter.gridCellHeight = Math.round(HomeHotVodAdapter.gridCellWidth * 1.42f);
             mHotGridView.setLayoutManager(new GridLayoutManager(this.mContext, span));
+            final int gridSpan = span;
+            // 列宽必须按列表真实像素宽度换算：AutoSize 会把 DisplayMetrics.widthPixels 改成设计宽度，
+            // 直接用它会算小一半，导致卡片缩在右半边。
+            mHotGridView.post(() -> applyGridCellSize(gridSpan));
         } else {
             mHotGridView.setLayoutManager(
 new V7LinearLayoutManager(this.mContext,
@@ -611,6 +608,23 @@ new V7LinearLayoutManager(this.mContext,
                 return null;
             }
         }, 6);
+    }
+
+    /** 按列表真实宽度计算网格卡片尺寸，并重置残留的横向滚动偏移 */
+    private void applyGridCellSize(int span) {
+        if (mHotGridView == null || span <= 0) return;
+        int w = mHotGridView.getWidth() - mHotGridView.getPaddingLeft() - mHotGridView.getPaddingRight();
+        if (w <= 0) return;
+        int cellW = Math.max(1, w / span);
+        int posterW = Math.max(1, cellW - Math.round(3 * getResources().getDisplayMetrics().density));
+        int posterH = Math.round(posterW * 1.45f);
+        if (HomeHotVodAdapter.gridCellWidth == posterW && HomeHotVodAdapter.gridCellHeight == posterH) {
+            return;
+        }
+        HomeHotVodAdapter.gridCellWidth = posterW;
+        HomeHotVodAdapter.gridCellHeight = posterH;
+        mHotGridView.scrollToPosition(0);
+        if (mAdapter != null) mAdapter.notifyDataSetChanged();
     }
 
     /**
