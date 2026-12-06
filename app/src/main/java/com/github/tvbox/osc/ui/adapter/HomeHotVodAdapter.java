@@ -1,6 +1,7 @@
 package com.github.tvbox.osc.ui.adapter;
 
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -15,6 +16,9 @@ import java.util.List;
 
 public class HomeHotVodAdapter extends BaseQuickAdapter<Movie.Video, BaseViewHolder> {
     private static final int LOOP_BLOCKS = 1001;
+    /** 网格首页的卡片尺寸；0 表示沿用布局里的固定尺寸 */
+    public static int gridCellWidth = 0;
+    public static int gridCellHeight = 0;
     private boolean looping;
 
     public HomeHotVodAdapter() {
@@ -71,6 +75,15 @@ public class HomeHotVodAdapter extends BaseQuickAdapter<Movie.Video, BaseViewHol
 
     @Override
     protected void convert(BaseViewHolder helper, Movie.Video item) {
+        if (gridCellWidth > 0 && gridCellHeight > 0) {
+            View posterBox = helper.getView(R.id.layoutPoster);
+            ViewGroup.LayoutParams lp = posterBox.getLayoutParams();
+            if (lp.width != gridCellWidth || lp.height != gridCellHeight) {
+                lp.width = gridCellWidth;
+                lp.height = gridCellHeight;
+                posterBox.setLayoutParams(lp);
+            }
+        }
         ImageView poster = helper.getView(R.id.ivThumb);
         android.animation.ValueAnimator slice = (android.animation.ValueAnimator) poster.getTag(R.id.ivThumb);
         if (slice != null) slice.cancel();

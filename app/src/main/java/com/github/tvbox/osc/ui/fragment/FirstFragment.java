@@ -72,6 +72,7 @@ import java.util.concurrent.Executors;
 
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 public class FirstFragment extends BaseLazyFragment implements View.OnClickListener {
@@ -269,8 +270,13 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
     }
 
     private HomeCardMotion mCardMotion = HomeCardMotion.current();
+    /** 影视仓式网格首页：关闭弧形/循环/居中动效，改为多列海报墙 */
+    private boolean mGridHome;
 
     private void refreshHomeMode() {
+        if (mGridHome) {
+            return;
+        }
         HomeCardMotion style = HomeCardMotion.current();
         if (mCardMotion != style) {
             posterStage.stop();
@@ -320,6 +326,8 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
 
     @Override
     protected void init() {
+        mGridHome = Hawk.get(HawkConfig.HOME_LAYOUT_STYLE, HawkConfig.HOME_LAYOUT_DEFAULT)
+                == HawkConfig.HOME_LAYOUT_APPLE_TV;
         mViewActive = true;
         mExecutorService =  Executors.newSingleThreadExecutor();
         mSourceViewModel = new ViewModelProvider(this).get(SourceViewModel.class);
@@ -350,10 +358,24 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
 
     private void initGridView() {
         // 首页为单排大卡片横向流：焦点随遥控方向横向推进
-        mHotGridView.setCenterInViewport(mCardMotion == HomeCardMotion.STACK || mCardMotion == HomeCardMotion.FAN);
-        mHotGridView.setClipChildren(mCardMotion == HomeCardMotion.LIFT);
-        ((android.view.ViewGroup)mHotGridView.getParent()).setClipChildren(mCardMotion == HomeCardMotion.LIFT);
-        mHotGridView.setLayoutManager(new V7LinearLayoutManager(this.mContext,
+        mHotGridView.setCenterInViewport(!mGridHome
+                && (mCardMotion == HomeCardMotion.STACK || mCardMotion == HomeCardMotion.FAN));
+        mHotGridView.setClipChildren(!mGridHome && mCardMotion == HomeCardMotion.LIFT);
+        ((android.view.ViewGroup)mHotGridView.getParent()).setClipChildren(!mGridHome && mCardMotion == HomeCardMotion.LIFT);
+        if (mGridHome) {
+            // 影视仓式多列海报墙：列数可配置，卡片尺寸按列宽换算，保证每列等宽不留缝
+            int span = Hawk.get(HawkConfig.HOME_GRID_SPAN, HawkConfig.HOME_GRID_SPAN_DEFAULT);
+            if (span < 3) span = 3;
+            if (span > 7) span = 7;
+            float density = getResources().getDisplayMetrics().density;
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            int cellW = Math.max(1, screenW / span);
+            HomeHotVodAdapter.gridCellWidth = Math.max(1, cellW - Math.round(3 * density));
+            HomeHotVodAdapter.gridCellHeight = Math.round(HomeHotVodAdapter.gridCellWidth * 1.42f);
+            mHotGridView.setLayoutManager(new GridLayoutManager(this.mContext, span));
+        } else {
+            mHotGridView.setLayoutManager(
+new V7LinearLayoutManager(this.mContext,
                 mCardMotion == HomeCardMotion.LIFT ? LinearLayoutManager.VERTICAL : LinearLayoutManager.HORIZONTAL, false) {
             @Override public void onLayoutCompleted(RecyclerView.State state) {
                 super.onLayoutCompleted(state);
@@ -385,6 +407,7 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
                 super.measureChildWithMargins(child, widthUsed, heightUsed);
             }
         });
+        }
         mAdapter = new HomeHotVodAdapter();
         mAdapter.setOnItemClickListener((adapter, view, position) -> {
             if (!(mActivity instanceof HomeActivity)
@@ -534,6 +557,7 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
         mHotGridView.addItemDecoration(new RecyclerView.ItemDecoration() {
             private final android.graphics.Paint paint = new android.graphics.Paint();
             @Override public void onDraw(android.graphics.Canvas canvas, RecyclerView parent, RecyclerView.State state) {
+                if (mGridHome) return;
                 if (mCardMotion != HomeCardMotion.ORBIT || parent.getChildCount() == 0) return;
                 View card = parent.getChildAt(0);
                 float cx = mHotGridView.contentCenter();
@@ -547,6 +571,7 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
                 canvas.restore(); paint.setStyle(android.graphics.Paint.Style.FILL);
             }
             @Override public void onDrawOver(android.graphics.Canvas canvas, RecyclerView parent, RecyclerView.State state) {
+                if (mGridHome) return;
                 if (mCardMotion != HomeCardMotion.FILM || parent.getChildCount() == 0) return;
                 View first = parent.getChildAt(0);
                 float unit = Math.max(1f, first.getWidth() / 24f);
@@ -662,6 +687,9 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
     }
 
     private void updateCardDepth() {
+        if (mGridHome) {
+            return;
+        }
         if (mHotGridView == null || mAdapter == null) {
             return;
         }
@@ -690,6 +718,9 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
 
     /** 把指定位置的卡挪到列表正中；卡还没布局时按位置直接落位 */
     private void centerCardAt(int position, View card) {
+        if (mGridHome) {
+            return;
+        }
         if (mHotGridView == null || mHotGridView.isUserTouching()) {
             return;
         }
@@ -853,7 +884,7 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
             }
         }
         mAdapter.setEnableLoadMore(false);
-        mAdapter.setLooping(true);
+        mAdapter.setLooping(!mGridHome);
         mAdapter.setNewData(source);
         mHotGridView.setLoopingBounds(mAdapter.loopStartPosition(), source.size());
     }
@@ -868,6 +899,7 @@ public class FirstFragment extends BaseLazyFragment implements View.OnClickListe
      * 焦点停在左栏说明用户正在导航，此时不抢焦点也不轮播
      */
     private void autoScrollNext() {
+        if (mGridHome) return;
         if (!mViewActive || !mHeroVisible || mUserOperatingCards
                 || mHotGridView == null || mAdapter == null || isSidebarFocused()) return;
         if (getActivity() != null && !getActivity().hasWindowFocus()) {
