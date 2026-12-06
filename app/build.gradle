@@ -134,7 +134,6 @@ androidExt__.with {
     }
 }
 
-}
 repositories {
     flatDir {
         dirs 'libs'
