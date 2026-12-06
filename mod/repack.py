@@ -50,6 +50,10 @@ def patch_manifest():
     m = io.open(p, encoding="utf-8").read()
     for bad in BLACKLIST:
         m = re.sub(r" " + re.escape(bad) + r'="[^"]*"', "", m)
+    # 关键：自定义权限声明必须跟随包名，否则 App.onCreate 抛
+    # RuntimeException: Permission <pkg>.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION is required
+    m = m.replace('android:name="com.fongmi.android.tv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"',
+                  'android:name="com.studio.osc.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"')
     for attr in ("android:authorities", "android:permission", "android:readPermission",
                  "android:writePermission", "android:targetPackage"):
         m = re.sub(r"(" + re.escape(attr) + r'=")com\.fongmi\.android\.tv\.', r"\g<1>com.studio.osc.", m)
