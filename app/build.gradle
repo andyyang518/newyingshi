@@ -1,33 +1,48 @@
 apply plugin: 'com.android.application'
+apply plugin: 'com.chaquo.python'
 
-println "PROBE1 plugins=" + project.plugins.size()
-def ae = project.extensions.findByName('android')
-println "PROBE2 ae=" + (ae == null ? "NULL" : ae.getClass().getName())
-println "PROBE3 extSchema=" + project.extensions.getExtensionsSchema().collect { it.name }
-println "PROBE4 agpLoader=" + Class.forName('com.android.build.gradle.internal.plugins.AppPlugin').classLoader
-println "PROBE5 scriptLoader=" + this.getClass().classLoader
-println "PROBE6 metaClass=" + this.getClass().getMetaClass().getClass().getName()
-println "PROBE7 agpSrc=" + Class.forName('com.android.build.gradle.internal.plugins.AppPlugin').protectionDomain?.codeSource?.location
+println "P2 plugins=" + project.plugins.collect { it.class.name }
+println "P2 extSchema=" + project.extensions.getExtensionsSchema().collect { it.name }
 
 try {
     android { compileSdkVersion 30 }
-    println "PROBE8 android{} OK -> " + ae.getCompileSdkVersion()
+    println "P2-A android{} OK"
 } catch (Throwable t) {
-    println "PROBE8 android{} FAIL " + t.getClass().getName() + " :: " + t.getMessage()
+    println "P2-A android{} FAIL " + t.getClass().getName() + " :: " + t.getMessage()
+}
+
+def ae = project.extensions.findByName('android')
+println "P2-B ae=" + (ae == null ? "NULL" : ae.getClass().getName())
+
+try {
+    ae.compileSdkVersion 30
+    ae.buildToolsVersion "30.0.3"
+    ae.useLibrary 'org.apache.http.legacy'
+    println "P2-C ae simple setters OK -> " + ae.getCompileSdkVersion()
+} catch (Throwable t) {
+    println "P2-C FAIL " + t.getClass().getName() + " :: " + t.getMessage()
 }
 
 try {
-    ae.compileSdkVersion 29
-    println "PROBE9 ae.compileSdkVersion OK -> " + ae.getCompileSdkVersion()
+    ae.defaultConfig {
+        applicationId 'com.studio.osc'
+        minSdkVersion 21
+        targetSdkVersion 28
+        multiDexEnabled true
+        ndk {
+            abiFilters 'armeabi-v7a', 'arm64-v8a'
+        }
+    }
+    println "P2-D ae.defaultConfig{} OK -> " + ae.getDefaultConfig().getApplicationId()
 } catch (Throwable t) {
-    println "PROBE9 ae.compileSdkVersion FAIL " + t.getClass().getName() + " :: " + t.getMessage()
+    println "P2-D defaultConfig FAIL " + t.getClass().getName() + " :: " + t.getMessage()
 }
 
 try {
-    project.android { compileSdkVersion 28 }
-    println "PROBE10 project.android{} OK -> " + ae.getCompileSdkVersion()
+    ae.defaultConfig.getPython().pip { install "requests==2.32.4" }
+    println "P2-E defaultConfig.python.pip OK"
 } catch (Throwable t) {
-    println "PROBE10 project.android{} FAIL " + t.getClass().getName() + " :: " + t.getMessage()
+    println "P2-E python.pip FAIL " + t.getClass().getName() + " :: " + t.getMessage()
 }
 
-throw new GradleException("PROBE END")
+throw new GradleException("P2 END")
