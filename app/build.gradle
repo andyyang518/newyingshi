@@ -20,8 +20,8 @@ def _androidCfg = {
         applicationId 'com.studio.osc'
         minSdkVersion 21
         targetSdkVersion 28
-        versionCode = (project.findProperty('ciVersionCode') ?: '231') as Integer
-        versionName = '1.7.32'
+        versionCode = 1000 + ((project.findProperty('ciVersionCode') ?: '231') as Integer)
+        versionName = '1.8.0'
         multiDexEnabled true
         //设置room的Schema的位置
         javaCompileOptions {
