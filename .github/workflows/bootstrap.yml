@@ -1,6 +1,9 @@
 name: bootstrap-fongmi-base
 
 on:
+  push:
+    paths:
+      - '.bootstrap-trigger'
   workflow_dispatch:
 
 permissions:
