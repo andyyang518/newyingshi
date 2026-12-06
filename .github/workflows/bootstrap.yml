@@ -1,0 +1,37 @@
+name: bootstrap-fongmi-base
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream FongMi (server side, fast)
+        run: |
+          git clone --depth 1 --branch fongmi https://github.com/FongMi/TV.git /tmp/upstream
+          rm -rf /tmp/upstream/.git
+          ls -la /tmp/upstream | head -20
+
+      - name: Replace working tree with upstream content
+        run: |
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/upstream/. .
+          rm -f .github/workflows/pages.yml
+          ls -la | head -30
+
+      - name: Commit and push to fongmi-base
+        run: |
+          git config user.name "bootstrap-bot"
+          git config user.email "bootstrap@users.noreply.github.com"
+          git add -A
+          git commit -m "bootstrap: import FongMi 5.9.2 (fongmi branch) as new base"
+          git push origin HEAD:fongmi-base
