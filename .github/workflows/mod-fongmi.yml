@@ -107,6 +107,36 @@ PY
           done
           echo "更新器字符串改写文件数: $cnt"
 
+      - name: Bypass runtime module signature check
+        run: |
+          python3 - <<'PY'
+import glob, io, re, sys
+
+targets = glob.glob('dec/mobile/smali*/com/github/catvod/utils/RuntimeModule.smali')
+if not targets:
+    print('未找到 RuntimeModule.smali，跳过')
+    sys.exit(0)
+path = targets[0]
+lines = io.open(path, encoding='utf-8').read().splitlines()
+out, i, patched = [], 0, 0
+while i < len(lines):
+    line = lines[i]
+    if line.startswith('.method') and 'verifyPackage(Landroid/content/pm/PackageInfo;)V' in line:
+        out.append(line)
+        out.append('    .locals 0')
+        out.append('')
+        out.append('    return-void')
+        while i < len(lines) and not lines[i].startswith('.end method'):
+            i += 1
+        out.append(lines[i])
+        patched += 1
+    else:
+        out.append(line)
+    i += 1
+io.open(path, 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+print('verifyPackage 已置空:', patched)
+PY
+
       - name: Build with resource auto-fix
         run: |
           set -u
